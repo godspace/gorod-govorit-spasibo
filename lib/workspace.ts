@@ -37,6 +37,7 @@ const actions = z.discriminatedUnion("type", [
   z.object({ type: z.literal("generateTool"), templateId: field(95, 1), evidence }),
   z.object({ type: z.literal("campaign"), title: field(100, 4), goal: field(1200, 6), addresses: z.array(field(180, 5)).min(2).max(12), district: field(60, 2), question: field(160, 4), points: z.number().int().min(1).max(1000), mode: z.enum(["ai", "both", "human"]), publish: z.enum(["auto", "manual"]) }),
   z.object({ type: z.literal("order"), id: field(95, 1), address: field(260) }),
+  z.object({ type: z.literal("reset") }),
 ]);
 export type Action = z.infer<typeof actions>;
 export type Draft = z.infer<typeof fieldSchema>;
@@ -352,6 +353,11 @@ export function createActionRunner(owner: string, id: string, role: Role, person
           task.toolId = first.toolId;
         }
         state.tasks.unshift(...tasks);
+        return;
+      }
+      case "reset": {
+        requireRole(role, "moderator");
+        Object.assign(state, seedPlatform());
         return;
       }
       case "order": {

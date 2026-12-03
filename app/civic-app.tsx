@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle2, ClipboardList, Coins, Gift, Globe, HandHeart, LayoutGrid, ListFilter, Map as MapIcon, MapPin, Search, ShoppingBag, UserRound, X } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { districts, evidenceLabels, personas, reviewLabels, types, type Evidence, type Persona, type Report, type Reward, type Role, type Task, type View } from "../lib/platform";
 import type { Action } from "../lib/workspace";
 import MapView from "./map-view";
@@ -68,18 +68,24 @@ function Shop({ view, onOrder }: { view: View; onOrder: (reward: Reward) => void
   const rewards = view.rewards.filter((item) => kind === "all" || item.kind === kind);
   return <div className="page-admin shop">
     <div className="page-heading"><div><p className="eyebrow"><Gift size={17} /> Награды</p><h1>Магазин</h1>
-      <p>Обменивайте баллы на мерч, сертификаты и экскурсии.</p></div><Points value={view.balance} /></div>
+      <p>Обменивайте баллы на мерч, сертификаты и экскурсии.</p></div></div>
     <div className="tabs"><button className={kind === "all" ? "active" : ""} onClick={() => setKind("all")}>Всё</button>
       {(Object.keys(rewardKinds) as Reward["kind"][]).map((key) => <button key={key} className={kind === key ? "active" : ""} onClick={() => setKind(key)}>{rewardKinds[key]}</button>)}
     </div>
-    <div className="cards">{rewards.map((reward) => <article className="task-card" key={reward.id}>
-      <div className="cover-wrap"><div className="task-photo"><img loading="lazy" src={photoPath(reward.image)} alt="" /></div>
-        <span className="pill cover-tag green">{rewardKinds[reward.kind]}</span></div>
-      <div className="card-copy"><h3>{reward.title}</h3><p>{reward.description}</p>
-        <div className="card-foot"><Points value={reward.price} />
-          <button className="btn quiet" onClick={() => onOrder(reward)} disabled={reward.stock === 0}>{reward.stock ? "Выбрать" : "Закончилось"}</button>
-        </div></div>
-    </article>)}</div>
+    <div className="cards">{rewards.map((reward) => {
+      const missing = reward.price - view.balance;
+      return <article className="task-card" key={reward.id}>
+        <div className="cover-wrap"><div className="task-photo"><img loading="lazy" src={photoPath(reward.image)} alt="" /></div>
+          <span className="pill cover-tag green">{rewardKinds[reward.kind]}</span></div>
+        <div className="card-copy"><h3>{reward.title}</h3><p>{reward.description}</p>
+          <div className="reward-stock">{reward.stock > 0 ? "Осталось " + reward.stock + " шт." : "Предложение закончилось"}</div>
+          <div className="card-foot"><Points value={reward.price} />
+            <button className="btn quiet" onClick={() => onOrder(reward)} disabled={reward.stock === 0}>
+              {reward.stock === 0 ? "Закончилось" : missing > 0 ? "Не хватает " + missing : "Выбрать"}
+            </button>
+          </div></div>
+      </article>;
+    })}</div>
   </div>;
 }
 
@@ -93,23 +99,30 @@ function Checkout({ reward, balance, busy, submit, onClose }: { reward: Reward; 
     <p>{reward.description}</p>
     <div className="detail-meta"><span>Стоимость</span><Points value={reward.price} /></div>
     {reward.kind === "merch" && <label>Адрес доставки<input name="address" placeholder="Казань, улица, дом, квартира" minLength={8} maxLength={260} required /></label>}
-    {balance < reward.price && <p className="form-hint">Не хватает {reward.price - balance} баллов.</p>}
+    {balance < reward.price
+      ? <p className="form-hint">Не хватает {reward.price - balance} баллов.</p>
+      : <p className="form-hint">После обмена останется {balance - reward.price} баллов.</p>}
+    <label className="inline-check"><input name="confirm" type="checkbox" required /> Подтверждаю списание {reward.price} баллов</label>
     <button className="btn primary" disabled={busy || balance < reward.price || reward.stock === 0} type="submit">
       <ShoppingBag size={17} />{busy ? "Оформляем…" : "Оформить за баллы"}
     </button>
   </form></Dialog>;
 }
 
-function Profile({ view, person, onOpen, onShop }: { view: View; person: Persona; onOpen: (task: Task) => void; onShop: () => void }) {
-  const [tab, setTab] = useState<"reports" | "orders" | "balance">("reports");
+type ProfileTab = "reports" | "orders" | "balance";
+
+function Profile({ view, person, tab, onTab, onOpen, onShop }: {
+  view: View; person: Persona; tab: ProfileTab; onTab: (tab: ProfileTab) => void;
+  onOpen: (task: Task) => void; onShop: () => void;
+}) {
   return <div className="page-admin">
     <div className="page-heading"><div><p className="eyebrow"><UserRound size={17} /> Профиль жителя</p>
       <h1>{personas[person]}</h1><p>Ваши задания, баллы и награды.</p></div>
-      <button className="btn primary" onClick={onShop}><Coins size={18} /> {view.balance} баллов</button></div>
+      <button className="btn primary" onClick={onShop}><Coins size={18} /> Потратить баллы</button></div>
     <div className="tabs">
-      <button className={tab === "reports" ? "active" : ""} onClick={() => setTab("reports")}>Мои задания</button>
-      <button className={tab === "orders" ? "active" : ""} onClick={() => setTab("orders")}>Заказы</button>
-      <button className={tab === "balance" ? "active" : ""} onClick={() => setTab("balance")}>История баллов</button>
+      <button className={tab === "reports" ? "active" : ""} onClick={() => onTab("reports")}>Мои задания</button>
+      <button className={tab === "orders" ? "active" : ""} onClick={() => onTab("orders")}>Заказы</button>
+      <button className={tab === "balance" ? "active" : ""} onClick={() => onTab("balance")}>История баллов</button>
     </div>
     {tab === "reports" && (view.reports.length ? <div className="queue-list">{view.reports.map((report) => {
       const task = view.tasks.find((candidate) => candidate.id === report.taskId);
@@ -141,6 +154,13 @@ export default function CivicApp({ initial }: { initial: View }) {
   const [message, setMessage] = useState<{ text: string; error: boolean }>();
   const [task, setTask] = useState<Task>();
   const [reward, setReward] = useState<Reward>();
+  const [profileTab, setProfileTab] = useState<ProfileTab>("reports");
+
+  useEffect(() => {
+    if (!message) return;
+    const timer = window.setTimeout(() => setMessage(undefined), 4500);
+    return () => window.clearTimeout(timer);
+  }, [message]);
 
   function notify(text: string, error = false) { setMessage({ text, error }); }
 
@@ -181,7 +201,7 @@ export default function CivicApp({ initial }: { initial: View }) {
       setView(data);
       const messages: Partial<Record<Action["type"], string>> = {
         report: "Отчёт отправлен.", order: "Награда оформлена.", task: "Заявка обработана.", campaign: "Кампания создана.",
-        reportDecision: "Решение по отчёту сохранено.", taskDecision: "Решение по заявке сохранено.",
+        reportDecision: "Решение по отчёту сохранено.", taskDecision: "Решение по заявке сохранено.", reset: "Демо-данные сброшены.",
       };
       notify(messages[action.type] ?? "Изменения сохранены.");
       return true;
@@ -198,6 +218,11 @@ export default function CivicApp({ initial }: { initial: View }) {
     window.scrollTo({ top: 0 });
   }
 
+  function openPage(next: PageName) {
+    if (next === "profile") setProfileTab("reports");
+    navigate(next);
+  }
+
   function goMap() {
     setFilter("map");
     window.requestAnimationFrame(() => document.getElementById("task-list")?.scrollIntoView({ behavior: "smooth" }));
@@ -210,6 +235,7 @@ export default function CivicApp({ initial }: { initial: View }) {
       (!query || [entry.title, entry.description, entry.district, entry.address].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
   });
   const activeTask = task ? view.tasks.find((entry) => entry.id === task.id) ?? task : undefined;
+  const reportFor = (taskId: string) => view.reports.find((entry) => entry.taskId === taskId && entry.person === person);
   const groups = [...new Set(filtered.map((item) => item.district))]
     .sort((a, b) => a.localeCompare(b, "ru"));
   const headerLinks = role === "resident"
@@ -221,9 +247,9 @@ export default function CivicApp({ initial }: { initial: View }) {
       <button className="brand" onClick={() => navigate(role === "resident" ? "tasks" : "desk")} aria-label="Город говорит спасибо, главная">
         <span className="brand-mark"><HandHeart size={25} strokeWidth={2} /></span><span>Город говорит<br />спасибо<span className="period">.</span></span>
       </button>
-      <nav className="top-nav" aria-label="Основная навигация">{headerLinks.map(({ key, label }) => <button className={page === key ? "active" : ""} aria-current={page === key ? "page" : undefined} onClick={() => navigate(key)} key={key}>{label}</button>)}</nav>
+      <nav className="top-nav" aria-label="Основная навигация">{headerLinks.map(({ key, label }) => <button className={page === key ? "active" : ""} aria-current={page === key ? "page" : undefined} onClick={() => openPage(key)} key={key}>{label}</button>)}</nav>
       <div className="header-end">
-        {role === "resident" && <button className="balance" onClick={() => navigate("profile")} aria-label={"Баланс " + view.balance + " баллов"}><Coins size={18} /><b>{view.balance}</b><span>баллов</span></button>}
+        {role === "resident" && <button className="balance" onClick={() => { setProfileTab("balance"); navigate("profile"); }} aria-label={"Баланс " + view.balance + " баллов"}><Coins size={18} /><b>{view.balance}</b><span>баллов</span></button>}
         <RolePicker role={role} person={person} onChange={(next, name) => void changeRole(next, name)} />
       </div>
     </div></header>
@@ -258,21 +284,21 @@ export default function CivicApp({ initial }: { initial: View }) {
             ? <div className="district-groups">{groups.map((name) => <section key={name}>
               <h3 className="district-heading">{name} район</h3>
               <div className="cards">{filtered.filter((entry) => entry.district === name).map((entry) =>
-                <TaskCard task={entry} key={entry.id} onOpen={() => setTask(entry)} />)}</div>
+                <TaskCard task={entry} report={reportFor(entry.id)} key={entry.id} onOpen={() => setTask(entry)} />)}</div>
             </section>)}</div>
             : <div className={"cards" + (filter === "map" ? " map-results" : "")}>{filtered.map((entry) =>
-              <TaskCard task={entry} key={entry.id} compact={filter === "map"} onOpen={() => setTask(entry)} />)}</div>
+              <TaskCard task={entry} report={reportFor(entry.id)} key={entry.id} compact={filter === "map"} onOpen={() => setTask(entry)} />)}</div>
             : <Empty title="Заданий не найдено" detail="Измените поисковый запрос или район." />}
         </section>
       </>}
       {page === "shop" && role === "resident" && <Shop view={view} onOrder={setReward} />}
-      {page === "profile" && role === "resident" && <Profile view={view} person={person} onOpen={setTask} onShop={() => navigate("shop")} />}
+      {page === "profile" && role === "resident" && <Profile view={view} person={person} tab={profileTab} onTab={setProfileTab} onOpen={setTask} onShop={() => openPage("shop")} />}
       {page === "desk" && role === "organizer" && <OrganizerPanel view={view} busy={busy} submit={submit} />}
       {page === "desk" && role === "moderator" && <ModeratorPanel view={view} busy={busy} submit={submit} />}
     </main>
     <footer className="site-footer"><div className="container"><span><HandHeart size={18} /> Город говорит спасибо</span><small>Демонстрационный проект · Казань</small></div></footer>
     <nav className="mobile-nav" aria-label="Мобильная навигация">
-      {headerLinks.map(({ key, label, icon: Icon }) => <button key={key} className={page === key ? "active" : ""} aria-current={page === key ? "page" : undefined} onClick={() => navigate(key)}><Icon size={21} />{label}</button>)}
+      {headerLinks.map(({ key, label, icon: Icon }) => <button key={key} className={page === key ? "active" : ""} aria-current={page === key ? "page" : undefined} onClick={() => openPage(key)}><Icon size={21} />{label}</button>)}
     </nav>
     {activeTask && <Details task={activeTask} report={view.reports.find((item) => item.taskId === activeTask.id && item.person === person)}
       organizerPhotos={view.attachmentCounts[activeTask.id + ":" + person] ?? 0}
