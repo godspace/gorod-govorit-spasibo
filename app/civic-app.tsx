@@ -11,6 +11,23 @@ import { Dialog, Empty, FileField, FormError, photoPath, Points, RolePicker, Tas
 type PageName = "tasks" | "shop" | "profile" | "desk";
 type Filter = "library" | "map" | "online";
 const proofPhotos = ["photo", "before", "after", "ticket"] as Evidence[];
+
+function requestId() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  const bytes = new Uint8Array(16);
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let index = 0; index < bytes.length; index++) bytes[index] = Math.floor(Math.random() * 256);
+  }
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0"));
+  return hex.slice(0, 4).join("") + "-" + hex.slice(4, 6).join("") + "-" + hex.slice(6, 8).join("") +
+    "-" + hex.slice(8, 10).join("") + "-" + hex.slice(10, 16).join("");
+}
 const statusLabel = { approved: "Подтверждён", rejected: "Отклонён", returned: "На доработке", review: "На проверке" };
 const rewardKinds = { merch: "Мерч", certificate: "Сертификаты", tour: "Экскурсии" };
 
@@ -187,7 +204,7 @@ export default function CivicApp({ initial }: { initial: View }) {
     setBusy(true);
     setMessage(undefined);
     try {
-      const payload = JSON.stringify({ id: crypto.randomUUID(), role, person, action });
+      const payload = JSON.stringify({ id: requestId(), role, person, action });
       const attached = Object.entries(files).filter((entry): entry is [string, File] => Boolean(entry[1]));
       if (attached.some(([, file]) => file.size > 2_500_000)) throw new Error("Размер каждого фото должен быть до 2,5 МБ.");
       const form = new FormData();
