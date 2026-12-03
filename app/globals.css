@@ -165,7 +165,8 @@ background-color:var(--deep);background-image:linear-gradient(90deg, #102c25 0%,
 .upload span{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .upload input{min-width:0;max-width:100%;font-size:14px}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
-.dialog .form>.btn.primary:last-child,.dialog .proof-form>.btn.primary,.dialog .actions{position:sticky;bottom:0;z-index:2;background:#fff;padding-top:10px;padding-bottom:10px;box-shadow:0 -12px 18px #fff}
+.dialog .form>.btn.primary:last-child,.dialog .proof-form>.btn.primary{position:sticky;bottom:8px;z-index:2;margin-top:4px}
+.dialog .actions{position:sticky;bottom:0;z-index:2;background:#fff;padding-top:10px;padding-bottom:10px;box-shadow:0 -12px 18px #fff}
 .report-photos{display:flex;flex-wrap:wrap;gap:8px}
 .report-photos a{width:calc(50% - 4px);text-align:center;font-size:13px;color:var(--green)}
 .report-photos img{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--soft);border-radius:7px}
