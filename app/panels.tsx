@@ -269,7 +269,12 @@ export function ModeratorPanel(props: Shared) {
     <div className="page-heading"><div><p className="eyebrow"><SlidersHorizontal size={17} /> Модератор</p>
       <h1>Очередь проверки</h1><p>Заявки на публикацию, отчёты жителей и общие правила проверки.</p></div>
       {tab === "tools" ? <button className="btn primary" onClick={() => setNewTool(true)}><Plus size={19} /> Создать инструмент</button>
-        : <span className="status-source">Текст · {view.providers.text}<br />Фото · {view.providers.vision}</span>}
+        : <div className="moderator-tools">
+          <span className="status-source">Текст · {view.providers.text}<br />Фото · {view.providers.vision}</span>
+          <button className="btn quiet" disabled={props.busy} onClick={() => {
+            if (window.confirm("Сбросить демо-данные? Все задания, отчёты и баллы вернутся к исходным.")) void props.submit({ type: "reset" });
+          }}>Сбросить демо</button>
+        </div>}
     </div>
     <div className="tabs">{(Object.keys(names) as ModerationTab[]).map((key) => <button key={key} className={key === tab ? "active" : ""} onClick={() => setTab(key)}>
       {names[key]} {key === "tasks" && tasks.length > 0 && <span>{tasks.length}</span>}{key === "reports" && reports.length > 0 && <span>{reports.length}</span>}
