@@ -310,8 +310,8 @@ export default function CivicApp({ initial }: { initial: View }) {
       </>}
       {page === "shop" && role === "resident" && <Shop view={view} onOrder={setReward} />}
       {page === "profile" && role === "resident" && <Profile view={view} person={person} tab={profileTab} onTab={setProfileTab} onOpen={setTask} onShop={() => openPage("shop")} />}
-      {page === "desk" && role === "organizer" && <OrganizerPanel view={view} busy={busy} submit={submit} />}
-      {page === "desk" && role === "moderator" && <ModeratorPanel view={view} busy={busy} submit={submit} />}
+      {page === "desk" && role === "organizer" && <OrganizerPanel view={view} busy={busy} submit={submit} role={role} />}
+      {page === "desk" && role === "moderator" && <ModeratorPanel view={view} busy={busy} submit={submit} role={role} />}
     </main>
     <footer className="site-footer"><div className="container"><span><HandHeart size={18} /> Город говорит спасибо</span><small>Демонстрационный проект · Казань</small></div></footer>
     <nav className="mobile-nav" aria-label="Мобильная навигация">

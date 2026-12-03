@@ -22,7 +22,7 @@ export const evidenceLabels = {
   text: "Текстовый отчёт", photo: "Фото с места", before: "Фото до", after: "Фото после",
   ticket: "Скриншот билета", answer: "Ответ на вопрос",
 } as const;
-export const reviewLabels = { ai: "ИИ", both: "ИИ и модератор", human: "Модератор" } as const;
+export const reviewLabels = { ai: "ИИ", both: "ИИ и модератор", human: "Организатор" } as const;
 export const stepLabels = {
   required: "Проверка комплекта материалов", visual: "Оценка фото и признаков подмены",
   compare: "Сопоставление фото", criteria: "Проверка критериев задания", answer: "Проверка ответа",
@@ -95,6 +95,7 @@ export type Report = {
   answer: string;
   files: Attachment[];
   status: ReportStatus;
+  reviewer?: "organizer" | "moderator";
   reason: string;
   found: Finding;
   toolId?: string;
@@ -212,7 +213,7 @@ export function seedPlatform(): Platform {
       task("river-cleanup", 0, "Субботник у Казанки", {
         description: "Помогите убрать выделенный участок набережной. Инвентарь выдаёт организатор на месте. Снимите участок с одного ракурса до и после уборки.",
         address: "Набережная Казанки, у экстрим-парка «УРАМ»", lat: 55.804, lng: 49.1326,
-        points: 80, mode: "both", toolId: "tool-cleanup",
+        points: 80, mode: "human", toolId: "tool-cleanup",
       }),
       fieldTasks[0],
       task("city-tour", 2, "Сходите на городскую экскурсию", {

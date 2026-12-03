@@ -136,7 +136,7 @@ export async function assess(task: Task, text: string, answer: string, visuals: 
   if (!provider) {
     return {
       decision: "review" as const,
-      explanation: visuals.length ? "Материалы получены. Оценка фото доступна модератору в демо-режиме." : "Отчёт собран. Содержательную проверку выполнит модератор.",
+      explanation: visuals.length ? "Материалы получены. Оценка фото доступна проверяющему в демо-режиме." : "Отчёт собран. Содержательную проверку выполнит проверяющий.",
       provider: "Демо",
     };
   }
