@@ -368,7 +368,7 @@ export default function CivicApp({ initial }: { initial: View }) {
         <RolePicker role={role} person={person} onChange={(next, name) => void changeRole(next, name)} />
       </div>
     </div></header>
-    <main className="container main-content" id="main-content" tabIndex={-1}>
+    <main className={isMap ? "container main-content map-content" : "container main-content"} id="main-content" tabIndex={-1}>
       {(page === "tasks" || isMap) && role === "resident" && <>
         {!isMap && <section className="hero">
           <div className="hero-content">
@@ -384,34 +384,36 @@ export default function CivicApp({ initial }: { initial: View }) {
           </div>
         </section>}
         <section className={isMap ? "task-list map-page" : "task-list"} id="task-list" tabIndex={-1}>
-          <div className="section-title">
-            {isMap ? <h1>Задания на карте</h1> : <h2>Задания</h2>}
-            {isMap && <p>Нажмите на метку, чтобы открыть задание.</p>}
-          </div>
-          <div className="task-filters">
-            {!isMap && <div className="segmented" role="group" aria-label="Формат заданий">
-              <button onClick={() => setFilter("library")} aria-pressed={!isOnline}><MapPin size={18} /> В городе</button>
-              <button onClick={() => setFilter("online")} aria-pressed={isOnline}><Globe size={18} /> Онлайн</button>
-            </div>}
-            <div className="filter-fields">
-              {!isOnline && <label className="district-select"><ListFilter size={17} /><select aria-label="Район" value={district} onChange={(event) => setDistrict(event.target.value)}>
-                <option value="">Все районы</option>{Object.keys(districts).map((name) => <option key={name}>{name}</option>)}
-              </select></label>}
-              <label className="search"><Search size={18} /><input type="search" aria-label="Найти задание" placeholder="Поиск заданий" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+          <div className={isMap ? "map-stage" : undefined}>
+            <div className={isMap ? "map-toolbar" : undefined}>
+              <div className="section-title">
+                {isMap ? <h1>Задания на карте</h1> : <h2>Задания</h2>}
+                {isMap && <p>Нажмите на метку, чтобы открыть задание.</p>}
+              </div>
+              <div className="task-filters">
+                {!isMap && <div className="segmented" role="group" aria-label="Формат заданий">
+                  <button onClick={() => setFilter("library")} aria-pressed={!isOnline}><MapPin size={18} /> В городе</button>
+                  <button onClick={() => setFilter("online")} aria-pressed={isOnline}><Globe size={18} /> Онлайн</button>
+                </div>}
+                <div className="filter-fields">
+                  {!isOnline && <label className="district-select"><ListFilter size={17} /><select aria-label="Район" value={district} onChange={(event) => setDistrict(event.target.value)}>
+                    <option value="">Все районы</option>{Object.keys(districts).map((name) => <option key={name}>{name}</option>)}
+                  </select></label>}
+                  <label className="search"><Search size={18} /><input type="search" aria-label="Найти задание" placeholder="Поиск заданий" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+                </div>
+              </div>
+              <div className="list-meta">
+                <span>{filtered.length} {filtered.length === 1 ? "задание" : filtered.length > 1 && filtered.length < 5 ? "задания" : "заданий"}</span>
+                {isMap && <button className="btn quiet" type="button" onClick={() => {
+                  const results = document.getElementById("map-task-list");
+                  results?.focus({ preventScroll: true });
+                  results?.scrollIntoView();
+                }}>К списку заданий</button>}
+              </div>
             </div>
+            {isMap && <MapView tasks={filtered} onOpen={setTask} />}
           </div>
-          <div className="list-meta">
-            <span>{filtered.length} {filtered.length === 1 ? "задание" : filtered.length > 1 && filtered.length < 5 ? "задания" : "заданий"}</span>
-            {isMap && <button className="btn quiet" type="button" onClick={() => {
-              const results = document.getElementById("map-task-list");
-              results?.focus({ preventScroll: true });
-              results?.scrollIntoView();
-            }}>К списку заданий</button>}
-          </div>
-          {isMap && <>
-            <MapView tasks={filtered} onOpen={setTask} />
-            <h2 className="map-task-list" id="map-task-list" tabIndex={-1}>Задания с карты</h2>
-          </>}
+          {isMap && <h2 className="map-task-list" id="map-task-list" tabIndex={-1}>Задания с карты</h2>}
           {filtered.length > 0 ? !isMap && !isOnline && !district
             ? <div className="district-groups">{groups.map((name) => <section key={name}>
               <h3 className="district-heading">{name} район</h3>
