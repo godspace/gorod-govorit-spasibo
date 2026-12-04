@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle2, ClipboardList, Coins, Gift, Globe, HandHeart, LayoutGrid, ListFilter, Map as MapIcon, MapPin, Search, ShoppingBag, UserRound, X } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { districts, evidenceLabels, personas, reviewLabels, types, type Evidence, type Persona, type Report, type Reward, type Role, type Task, type View } from "../lib/platform";
 import type { Action } from "../lib/workspace";
 import MapView from "./map-view";
@@ -26,26 +26,75 @@ const proofPhotos = ["photo", "before", "after", "ticket"] as Evidence[];
 const statusLabel = { approved: "Подтверждён", rejected: "Отклонён", returned: "На доработке", review: "На проверке" };
 const rewardKinds = { merch: "Мерч", certificate: "Сертификаты", tour: "Экскурсии" };
 
-const welcomeKey = "civic.mobile-welcome-seen";
+const welcomeKey = "civic.mobile-tutorial-seen";
 const welcomeSteps = [
-  { icon: MapPin, title: "Найди задание на карте", description: "Нажми на метку рядом с тобой, чтобы узнать, что нужно сделать." },
-  { icon: ClipboardList, title: "Выполни задание", description: "Отправь результат. Когда его подтвердят, получишь баллы." },
-  { icon: Gift, title: "Выбери приз", description: "Обменяй баллы на мерч, сертификат или экскурсию в магазине." },
+  {
+    theme: "map", icon: MapIcon, marker: MapPin, title: "Найди задание",
+    description: "Нажми на метку на карте и выбери, что сделать в городе.",
+  },
+  {
+    theme: "task", icon: ClipboardList, marker: CheckCircle2, title: "Заработай баллы",
+    description: "Выполни задание и отправь результат. Баллы начислят после подтверждения.",
+  },
+  {
+    theme: "prize", icon: Gift, marker: Coins, title: "Забери приз",
+    description: "Обменяй баллы на мерч, сертификат или экскурсию в магазине.",
+  },
 ];
 
 function MobileWelcome({ onClose, onMap }: { onClose: () => void; onMap: () => void }) {
-  return <Dialog title="Как получить приз" onClose={onClose}>
-    <ol className="welcome-steps">
-      {welcomeSteps.map(({ icon: Icon, title, description }) => <li key={title}>
-        <span className="welcome-icon"><Icon size={23} aria-hidden="true" /></span>
-        <div><h3>{title}</h3><p>{description}</p></div>
-      </li>)}
-    </ol>
-    <div className="welcome-actions">
-      <button type="button" className="btn primary" onClick={onMap}>Открыть карту</button>
-      <button type="button" className="btn quiet" onClick={onClose}>Пропустить</button>
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const slidesRef = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState(0);
+  const lastStep = step === welcomeSteps.length - 1;
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
+
+  function goToStep(next: number) {
+    const slides = slidesRef.current;
+    slides?.scrollTo({ left: next * slides.clientWidth });
+  }
+
+  return <dialog ref={dialogRef} className="dialog tutorial" aria-label="Как играть"
+    onCancel={(event) => { event.preventDefault(); onClose(); }}>
+    <div className="tutorial-layout">
+      <header className="tutorial-header">
+        <span><HandHeart size={20} aria-hidden="true" /> Как играть</span>
+        <button type="button" className="tutorial-skip" onClick={onClose}>Пропустить</button>
+      </header>
+      <div className="tutorial-slides" ref={slidesRef} onScroll={(event) => {
+        const { scrollLeft, clientWidth } = event.currentTarget;
+        if (clientWidth) setStep(Math.max(0, Math.min(welcomeSteps.length - 1, Math.round(scrollLeft / clientWidth))));
+      }}>
+        {welcomeSteps.map(({ theme, icon: Icon, marker: Marker, title, description }, index) =>
+          <section className="tutorial-slide" key={theme} aria-hidden={step !== index}>
+            <div className={"tutorial-art tutorial-art-" + theme} aria-hidden="true">
+              <div className="tutorial-tile"><Icon strokeWidth={1.5} /></div>
+              <div className="tutorial-marker"><Marker strokeWidth={2} /></div>
+            </div>
+            <h2>{title}</h2>
+            <p>{description}</p>
+          </section>)}
+      </div>
+      <footer className="tutorial-footer">
+        <div className="tutorial-progress" role="progressbar" aria-label="Шаг знакомства"
+          aria-valuemin={0} aria-valuemax={welcomeSteps.length} aria-valuenow={step + 1}
+          aria-valuetext={`Шаг ${step + 1} из ${welcomeSteps.length}`}>
+          {welcomeSteps.map(({ theme }, index) => <span key={theme} className={index <= step ? "filled" : undefined} />)}
+        </div>
+        <div className="tutorial-actions">
+          <button type="button" className="btn quiet" onClick={() => goToStep(step - 1)} disabled={step === 0}>Назад</button>
+          <button type="button" className="btn primary" onClick={lastStep ? onMap : () => goToStep(step + 1)}>
+            {lastStep ? "Открыть карту" : "Дальше"}
+          </button>
+        </div>
+      </footer>
     </div>
-  </Dialog>;
+  </dialog>;
 }
 
 function Details({ task, report, busy, onClose, submit, organizerPhotos }: {
