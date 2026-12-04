@@ -18,9 +18,9 @@ type PageName = (typeof residentLinks)[number]["key"] | "balance" | "desk";
 type ProfileTab = "reports" | "orders" | "balance";
 type Filter = "library" | "online";
 
-function residentPage(hash: string): Exclude<PageName, "desk"> {
+function residentPage(hash: string, home: "map" | "tasks"): Exclude<PageName, "desk"> {
   if (hash === "#balance") return "balance";
-  return residentLinks.find(({ key }) => hash === "#" + key)?.key ?? "tasks";
+  return residentLinks.find(({ key }) => hash === "#" + key)?.key ?? home;
 }
 const proofPhotos = ["photo", "before", "after", "ticket"] as Evidence[];
 const statusLabel = { approved: "Подтверждён", rejected: "Отклонён", returned: "На доработке", review: "На проверке" };
@@ -180,6 +180,7 @@ export default function CivicApp({ initial }: { initial: View }) {
 
   const [isMobile, setIsMobile] = useState(false);
   const [welcomeSeen, setWelcomeSeen] = useState(true);
+  const residentHome = isMobile ? "map" : "tasks";
 
   useEffect(() => {
     const mobile = window.matchMedia("(max-width: 820px)");
@@ -206,14 +207,14 @@ export default function CivicApp({ initial }: { initial: View }) {
   useEffect(() => {
     if (role !== "resident") return;
     function syncPage() {
-      setPage(residentPage(window.location.hash));
+      setPage(residentPage(window.location.hash, residentHome));
       setTask(undefined);
       setReward(undefined);
     }
     syncPage();
     window.addEventListener("hashchange", syncPage);
     return () => window.removeEventListener("hashchange", syncPage);
-  }, [role]);
+  }, [role, residentHome]);
 
   function notify(text: string, error = false) { setMessage({ text, error }); }
 
@@ -229,7 +230,7 @@ export default function CivicApp({ initial }: { initial: View }) {
       const url = new URL(window.location.href);
       url.hash = "";
       window.history.replaceState(null, "", url);
-      setPage(next === "resident" ? "tasks" : "desk");
+      setPage(next === "resident" ? residentHome : "desk");
       window.scrollTo({ top: 0, behavior: "instant" });
       setTask(undefined);
       setReward(undefined);
@@ -271,7 +272,8 @@ export default function CivicApp({ initial }: { initial: View }) {
   function navigate(next: PageName) {
     if (role === "resident") {
       const url = new URL(window.location.href);
-      url.hash = next === "tasks" ? "" : next;
+      // Keep explicit sections addressable even when the viewport changes.
+      url.hash = next;
       if (url.href !== window.location.href) window.history.pushState(null, "", url);
     }
     setPage(next);
@@ -308,7 +310,7 @@ export default function CivicApp({ initial }: { initial: View }) {
 
   return <FormError.Provider value={message?.error ? message.text : undefined}>
     <header className="site-header"><div className="container header-row">
-      <button className="brand" onClick={() => navigate(role === "resident" ? "tasks" : "desk")} aria-label="Город говорит спасибо, главная">
+      <button className="brand" onClick={() => navigate(role === "resident" ? residentHome : "desk")} aria-label="Город говорит спасибо, главная">
         <span className="brand-mark"><HandHeart size={25} strokeWidth={2} /></span><span>Город говорит<br />спасибо</span>
       </button>
       {renderNavigation("top-nav")}
@@ -349,8 +351,18 @@ export default function CivicApp({ initial }: { initial: View }) {
               <label className="search"><Search size={18} /><input type="search" aria-label="Найти задание" placeholder="Поиск заданий" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
             </div>
           </div>
-          <div className="list-meta">{filtered.length} {filtered.length === 1 ? "задание" : filtered.length > 1 && filtered.length < 5 ? "задания" : "заданий"}</div>
-          {isMap && <MapView tasks={filtered} onOpen={setTask} />}
+          <div className="list-meta">
+            <span>{filtered.length} {filtered.length === 1 ? "задание" : filtered.length > 1 && filtered.length < 5 ? "задания" : "заданий"}</span>
+            {isMap && <button className="btn quiet" type="button" onClick={() => {
+              const results = document.getElementById("map-task-list");
+              results?.focus({ preventScroll: true });
+              results?.scrollIntoView();
+            }}>К списку заданий</button>}
+          </div>
+          {isMap && <>
+            <MapView tasks={filtered} onOpen={setTask} />
+            <h2 className="map-task-list" id="map-task-list" tabIndex={-1}>Задания с карты</h2>
+          </>}
           {filtered.length > 0 ? !isMap && !isOnline && !district
             ? <div className="district-groups">{groups.map((name) => <section key={name}>
               <h3 className="district-heading">{name} район</h3>
