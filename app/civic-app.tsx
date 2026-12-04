@@ -14,12 +14,12 @@ const residentLinks = [
   { key: "shop", label: "Магазин", icon: Gift },
   { key: "profile", label: "Профиль", icon: UserRound },
 ] as const;
-type PageName = (typeof residentLinks)[number]["key"] | "balance" | "desk";
+type PageName = (typeof residentLinks)[number]["key"] | "balance" | "online" | "desk";
 type ProfileTab = "reports" | "orders" | "balance";
-type Filter = "library" | "online";
 
 function residentPage(hash: string, home: "map" | "tasks"): Exclude<PageName, "desk"> {
   if (hash === "#balance") return "balance";
+  if (hash === "#online") return "online";
   return residentLinks.find(({ key }) => hash === "#" + key)?.key ?? home;
 }
 const proofPhotos = ["photo", "before", "after", "ticket"] as Evidence[];
@@ -219,9 +219,9 @@ export default function CivicApp({ initial }: { initial: View }) {
   const [page, setPage] = useState<PageName>("tasks");
   const [role, setRole] = useState<Role>("resident");
   const [person, setPerson] = useState<Persona>("anna");
-  const [filter, setFilter] = useState<Filter>("library");
   const [district, setDistrict] = useState("");
-  const [query, setQuery] = useState("");
+  const [placeQuery, setPlaceQuery] = useState("");
+  const [onlineQuery, setOnlineQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; error: boolean }>();
   const [task, setTask] = useState<Task>();
@@ -333,7 +333,9 @@ export default function CivicApp({ initial }: { initial: View }) {
   }
 
   const isMap = page === "map";
-  const isOnline = !isMap && filter === "online";
+  const isOnline = page === "online";
+  const query = isOnline ? onlineQuery : placeQuery;
+  const setQuery = isOnline ? setOnlineQuery : setPlaceQuery;
 
   const allTasks = view.tasks.filter((entry) => entry.status === "published");
   const filtered = allTasks.filter((entry) => {
@@ -347,7 +349,7 @@ export default function CivicApp({ initial }: { initial: View }) {
   const headerLinks = role === "resident"
     ? residentLinks
     : [{ key: "desk" as const, label: "Кабинет", icon: ClipboardList }];
-  const activeSection = page === "balance" ? "profile" : page;
+  const activeSection = page === "balance" ? "profile" : isOnline ? "tasks" : page;
 
   function renderNavigation(className: string) {
     return <nav className={className} aria-label="Основная навигация">
@@ -369,8 +371,8 @@ export default function CivicApp({ initial }: { initial: View }) {
       </div>
     </div></header>
     <main className={isMap ? "container main-content map-content" : "container main-content"} id="main-content" tabIndex={-1}>
-      {(page === "tasks" || isMap) && role === "resident" && <>
-        {!isMap && <section className="hero">
+      {(page === "tasks" || isMap || isOnline) && role === "resident" && <>
+        {page === "tasks" && <section className="hero">
           <div className="hero-content">
             <div className="city"><MapPin size={16} /> Казань</div>
             <h1>Город говорит<br />спасибо</h1>
@@ -383,17 +385,19 @@ export default function CivicApp({ initial }: { initial: View }) {
             }}><LayoutGrid size={18} /> Выбрать задание</a>
           </div>
         </section>}
-        <section className={isMap ? "task-list map-page" : "task-list"} id="task-list" tabIndex={-1}>
+        <section className={isMap ? "task-list map-page" : isOnline ? "task-list online-page" : "task-list"} id="task-list" tabIndex={-1}>
           <div className={isMap ? "map-stage" : undefined}>
             <div className={isMap ? "map-toolbar" : undefined}>
               <div className="section-title">
-                {isMap ? <h1>Задания на карте</h1> : <h2>Задания</h2>}
+                {isMap && <h1>Задания на карте</h1>}
+                {isOnline && <h1>Онлайн-задания</h1>}
+                {page === "tasks" && <h2>Задания</h2>}
                 {isMap && <p>Нажмите на метку, чтобы открыть задание.</p>}
               </div>
               <div className="task-filters">
                 {!isMap && <div className="segmented" role="group" aria-label="Формат заданий">
-                  <button onClick={() => setFilter("library")} aria-pressed={!isOnline}><MapPin size={18} /> В городе</button>
-                  <button onClick={() => setFilter("online")} aria-pressed={isOnline}><Globe size={18} /> Онлайн</button>
+                  <button onClick={() => navigate("tasks")} aria-pressed={!isOnline}><MapPin size={18} /> В городе</button>
+                  <button onClick={() => navigate("online")} aria-pressed={isOnline}><Globe size={18} /> Онлайн</button>
                 </div>}
                 <div className="filter-fields">
                   {!isOnline && <label className="district-select"><ListFilter size={17} /><select aria-label="Район" value={district} onChange={(event) => setDistrict(event.target.value)}>
@@ -404,11 +408,14 @@ export default function CivicApp({ initial }: { initial: View }) {
               </div>
               <div className="list-meta">
                 <span>{filtered.length} {filtered.length === 1 ? "задание" : filtered.length > 1 && filtered.length < 5 ? "задания" : "заданий"}</span>
-                {isMap && <button className="btn quiet" type="button" onClick={() => {
-                  const results = document.getElementById("map-task-list");
-                  results?.focus({ preventScroll: true });
-                  results?.scrollIntoView();
-                }}>К списку заданий</button>}
+                {isMap && <div className="map-actions">
+                  <button className="btn quiet" type="button" onClick={() => navigate("online")}>Онлайн-задания</button>
+                  <button className="btn quiet" type="button" onClick={() => {
+                    const results = document.getElementById("map-task-list");
+                    results?.focus({ preventScroll: true });
+                    results?.scrollIntoView();
+                  }}>К списку заданий</button>
+                </div>}
               </div>
             </div>
             {isMap && <MapView tasks={filtered} onOpen={setTask} />}

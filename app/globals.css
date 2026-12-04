@@ -53,7 +53,7 @@ background-color:var(--deep);background-image:linear-gradient(90deg, #102c25 0%,
 .icon-btn{min-width:42px;min-height:42px;border:1px solid var(--line);border-radius:9px;background:#fff;display:grid;place-items:center;padding:0}
 .icon-btn:hover{background:var(--soft)}
 .task-list{margin-top:32px;scroll-margin-top:100px}
-.map-page{margin-top:0}
+.map-page,.online-page{margin-top:0}
 .profile-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .empty-action{margin-top:12px}
 .section-title h1,.section-title h2,.page-heading h1{font-size:clamp(2rem,4vw,2.7rem)}
@@ -121,6 +121,7 @@ background-color:var(--deep);background-image:linear-gradient(90deg, #102c25 0%,
 .empty h3{color:var(--ink);font-size:18px;margin-block:7px}
 .empty p{font-size:14px}
 .map-page .list-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.map-actions{display:flex;gap:6px;flex-wrap:wrap}
 .map-task-list{margin:18px 0 12px;scroll-margin-top:100px;font-size:1.35rem}
 .map-frame{height:465px;position:relative;overflow:hidden;touch-action:none;border:1px solid var(--line);border-radius:15px;background:#dce9df;cursor:grab;isolation:isolate}
 .map-tile{position:absolute;width:256px;height:256px;max-width:none;user-select:none;pointer-events:none}
@@ -129,10 +130,12 @@ background-color:var(--deep);background-image:linear-gradient(90deg, #102c25 0%,
 .map-attribution{position:absolute;bottom:0;right:0;background:#fffd;padding:2px 6px;font-size:12px;z-index:3}
 .map-results{margin-top:14px}
 .dialog{width:min(600px,calc(100% - 27px));border:1px solid var(--line);border-radius:18px;padding:0;color:var(--ink);background:#fff;max-height:calc(100dvh - 30px);box-shadow:0 20px 70px #11282245}
-.dialog::backdrop{background:#13292191}
-.dialog-inner{padding:20px 22px 23px}
-.dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:17px}
-.dialog-head h2{font-size:clamp(1.45rem,3vw,2rem);padding-top:5px}
+.dialog::backdrop{background:#13292191;backdrop-filter:blur(4px)}
+.dialog[open]:not(.tutorial){display:flex;overflow:hidden;max-height:calc(100dvh - max(24px,env(safe-area-inset-top,0px) + 10px) - max(24px,env(safe-area-inset-bottom,0px) + 10px))}
+.dialog-content{min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 5px 5px;margin:-4px -5px -5px;overflow-wrap:anywhere;scroll-padding-block:8px}
+.dialog-inner{display:flex;flex-direction:column;min-width:0;width:100%;padding:20px 22px 23px}
+.dialog-head{flex-shrink:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:17px}
+.dialog-head h2{overflow-wrap:anywhere;font-size:clamp(1.45rem,3vw,2rem);padding-top:5px}
 .dialog-head .icon-btn{flex-shrink:0}
 .dialog-error{margin-bottom:13px}
 .dialog.tutorial{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;background:var(--canvas);overflow:hidden}
@@ -224,7 +227,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
   .hero p{margin:12px 0 17px;max-width:280px;font-size:15px}
   .city{margin-bottom:10px}
   .task-list{margin-top:24px;scroll-margin-top:16px}
-  .map-page{margin-top:0}
+  .map-page,.online-page{margin-top:0}
   .task-filters{margin-top:15px;gap:8px}
   .segmented{width:100%;justify-content:space-between;gap:1px}
   .segmented button{justify-content:center;flex:1;padding-inline:5px;font-size:14px;gap:5px}
@@ -252,9 +255,9 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
   .map-toolbar .district-select{max-width:none;min-width:0}
   .map-toolbar .district-select select{width:100%;padding-right:17px}
   .map-toolbar .filter-fields label,.map-toolbar .list-meta button{box-shadow:0 2px 8px #132e2730}
-  .map-toolbar .list-meta{position:absolute;bottom:15px;left:12px;margin:0}
+  .map-toolbar .list-meta{position:absolute;bottom:15px;left:12px;right:12px;margin:0}
   .map-toolbar .list-meta span{display:none}
-  .map-toolbar .list-meta button{pointer-events:auto;background:white}
+  .map-toolbar .list-meta button{pointer-events:auto;background:white;padding-inline:8px;min-height:44px}
   .map-stage .map-controls{top:64px;right:12px}
   .map-task-list{scroll-margin-top:12px}
   .toast{right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px))}

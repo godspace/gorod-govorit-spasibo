@@ -51,8 +51,10 @@ export function Dialog({ title, children, onClose }: { title: string; children: 
     onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <section className="dialog-inner">
       <div className="dialog-head"><h2>{title}</h2><button type="button" className="icon-btn" aria-label="Закрыть" onClick={onClose}><X size={20} /></button></div>
-      {error && <div className="result rejected dialog-error" role="alert">{error}</div>}
-      {children}
+      <div className="dialog-content" tabIndex={0} role="region" aria-label="Содержимое">
+        {error && <div className="result rejected dialog-error" role="alert">{error}</div>}
+        {children}
+      </div>
     </section>
   </dialog>;
 }

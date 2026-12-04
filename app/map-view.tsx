@@ -4,7 +4,16 @@ import { MapPin, Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Task } from "../lib/platform";
 
-const start: [number, number] = [55.802, 49.135];
+const initialZoom = 12;
+const maxZoom = 17;
+const start = project(55.802, 49.135, 0);
+// A viewport envelope around Kazan and its nearby suburbs.
+const northWest = project(56.00, 48.80, 0);
+const southEast = project(55.62, 49.48, 0);
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
+}
 function project(lat: number, lon: number, zoom: number) {
   const scale = 256 * 2 ** zoom;
   const radians = lat * Math.PI / 180;
@@ -15,8 +24,8 @@ export default function MapView({ tasks, onOpen }: { tasks: Task[]; onOpen: (tas
   const area = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; dx: number; dy: number } | null>(null);
   const [dimensions, setDimensions] = useState({ width: 800, height: 480 });
-  const [zoom, setZoom] = useState(12);
-  const [offset, setOffset] = useState([0, 0]);
+  const [requestedZoom, setZoom] = useState(initialZoom);
+  const [center, setCenter] = useState(start);
 
   useEffect(() => {
     const element = area.current;
@@ -28,9 +37,17 @@ export default function MapView({ tasks, onOpen }: { tasks: Task[]; onOpen: (tas
     return () => observer.disconnect();
   }, []);
 
-  const projected = project(start[0], start[1], zoom);
-  const left = projected[0] - dimensions.width / 2 + offset[0];
-  const top = projected[1] - dimensions.height / 2 + offset[1];
+  const { width, height } = dimensions;
+  const minZoom = Math.min(maxZoom, Math.max(10, Math.ceil(Math.log2(Math.max(
+    width / (southEast[0] - northWest[0]),
+    height / (southEast[1] - northWest[1]),
+  )))));
+  const zoom = Math.max(requestedZoom, minZoom);
+  const scale = 2 ** zoom;
+  const maxLeft = southEast[0] * scale - width;
+  const maxTop = southEast[1] * scale - height;
+  const left = clamp(center[0] * scale - width / 2, northWest[0] * scale, maxLeft);
+  const top = clamp(center[1] * scale - height / 2, northWest[1] * scale, maxTop);
   const tiles = [];
   for (let x = Math.floor(left / 256); x <= Math.floor((left + dimensions.width) / 256); x++) {
     for (let y = Math.floor(top / 256); y <= Math.floor((top + dimensions.height) / 256); y++) {
@@ -38,9 +55,7 @@ export default function MapView({ tasks, onOpen }: { tasks: Task[]; onOpen: (tas
     }
   }
   function changeZoom(next: number) {
-    if (next < 10 || next > 17) return;
-    const scale = 2 ** (next - zoom);
-    setOffset([offset[0] * scale, offset[1] * scale]);
+    setCenter([(left + width / 2) / scale, (top + height / 2) / scale]);
     setZoom(next);
   }
   return (
@@ -48,11 +63,14 @@ export default function MapView({ tasks, onOpen }: { tasks: Task[]; onOpen: (tas
       onPointerDown={(event) => {
         if ((event.target as HTMLElement).closest("button,a")) return;
         event.currentTarget.setPointerCapture(event.pointerId);
-        drag.current = { x: event.clientX, y: event.clientY, dx: offset[0], dy: offset[1] };
+        drag.current = { x: event.clientX, y: event.clientY, dx: left, dy: top };
       }}
       onPointerMove={(event) => {
         const d = drag.current;
-        if (d) setOffset([d.dx - (event.clientX - d.x), d.dy - (event.clientY - d.y)]);
+        if (!d) return;
+        const nextLeft = clamp(d.dx - (event.clientX - d.x), northWest[0] * scale, maxLeft);
+        const nextTop = clamp(d.dy - (event.clientY - d.y), northWest[1] * scale, maxTop);
+        setCenter([(nextLeft + width / 2) / scale, (nextTop + height / 2) / scale]);
       }}
       onPointerUp={() => { drag.current = null; }}
       onPointerCancel={() => { drag.current = null; }}
@@ -72,9 +90,9 @@ export default function MapView({ tasks, onOpen }: { tasks: Task[]; onOpen: (tas
           </button>;
       })}
       <div className="map-controls">
-        <button type="button" className="icon-btn" onClick={() => changeZoom(zoom + 1)} aria-label="Увеличить"><Plus size={19} /></button>
-        <button type="button" className="icon-btn" onClick={() => changeZoom(zoom - 1)} aria-label="Уменьшить"><Minus size={19} /></button>
-        <button type="button" className="icon-btn" onClick={() => { setZoom(12); setOffset([0, 0]); }} aria-label="Казань"><MapPin size={19} /></button>
+        <button type="button" className="icon-btn" disabled={zoom >= maxZoom} onClick={() => changeZoom(zoom + 1)} aria-label="Увеличить"><Plus size={19} /></button>
+        <button type="button" className="icon-btn" disabled={zoom <= minZoom} onClick={() => changeZoom(zoom - 1)} aria-label="Уменьшить"><Minus size={19} /></button>
+        <button type="button" className="icon-btn" onClick={() => { setZoom(initialZoom); setCenter(start); }} aria-label="Казань"><MapPin size={19} /></button>
       </div>
       <a className="map-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>
     </div>
