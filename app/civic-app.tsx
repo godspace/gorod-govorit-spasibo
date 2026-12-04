@@ -287,8 +287,12 @@ export default function CivicApp({ initial }: { initial: View }) {
       setReward(undefined);
     }
     syncPage();
-    window.addEventListener("hashchange", syncPage);
-    return () => window.removeEventListener("hashchange", syncPage);
+    function onHashChange() {
+      syncPage();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
   }, [role, residentHome]);
 
   function notify(text: string, error = false) { setMessage({ text, error }); }
@@ -444,7 +448,7 @@ export default function CivicApp({ initial }: { initial: View }) {
               <div className="task-filters">
                 {!isMap && <div className="segmented" role="group" aria-label="Формат заданий">
                   <button onClick={() => navigate("tasks", true)} aria-pressed={!isOnline}><MapPin size={18} /> В городе</button>
-                  <button onClick={() => navigate("online", true)} aria-pressed={isOnline}><Globe size={18} /> Онлайн</button>
+                  <a href="#online" aria-current={isOnline ? "page" : undefined}><Globe size={18} /> Онлайн</a>
                 </div>}
                 <div className="filter-fields">
                   {!isOnline && <DistrictPicker value={district} onChange={setDistrict} />}
@@ -454,7 +458,7 @@ export default function CivicApp({ initial }: { initial: View }) {
               <div className="list-meta">
                 <span>{filtered.length} {filtered.length === 1 ? "задание" : filtered.length > 1 && filtered.length < 5 ? "задания" : "заданий"}</span>
                 {isMap && <div className="map-actions">
-                  <button className="btn quiet" type="button" onClick={() => navigate("online")}>Онлайн-задания</button>
+                  <a className="btn quiet" href="#online">Онлайн-задания</a>
                   <button className="btn quiet" type="button" onClick={() => {
                     const results = document.getElementById("map-task-list");
                     results?.focus({ preventScroll: true });
@@ -463,7 +467,7 @@ export default function CivicApp({ initial }: { initial: View }) {
                 </div>}
               </div>
             </div>
-            {isMap && <MapView tasks={filtered} onOpen={setTask} />}
+            {isMap && <MapView key={district} tasks={filtered} district={district} onOpen={setTask} />}
           </div>
           {isMap && <h2 className="map-task-list" id="map-task-list" tabIndex={-1}>Задания с карты</h2>}
           <div className={isMap ? undefined : "task-swipe-viewport"}>
