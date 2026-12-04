@@ -71,7 +71,7 @@ export function FileField({ slot, onChange, value }: { slot: Evidence; onChange:
 export function RolePicker({ role, person, onChange }: { role: Role; person: Persona; onChange: (role: Role, person: Persona) => void }) {
   return <details className="role-picker">
     <summary className="role-summary" aria-label={"Переключить роль · " + (role === "resident" ? personas[person] : roles[role])}><span className="avatar">{(role === "resident" ? personas[person] : roles[role])[0]}</span>
-      <span className="role-label">{role === "resident" ? personas[person] : roles[role]}</span><ChevronDown size={15} /></summary>
+      <span className="role-label">{role === "resident" ? personas[person] : roles[role]}</span><span className="role-short-label">{role === "resident" ? "Роль" : roles[role]}</span><ChevronDown size={15} /></summary>
     <div className="role-menu">
       <span>Роль в демо</span>
       {(Object.keys(personas) as Persona[]).map((key) => <button key={key} type="button" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); onChange("resident", key); }}>
