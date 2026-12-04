@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, ClipboardList, Coins, Gift, Globe, HandHeart, LayoutGrid, ListFilter, Map as MapIcon, MapPin, Search, ShoppingBag, UserRound, X } from "lucide-react";
+import { Check, CheckCircle2, ChevronDown, ClipboardList, Coins, Gift, Globe, HandHeart, LayoutGrid, Map as MapIcon, MapPin, Search, ShoppingBag, UserRound, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type TouchEvent } from "react";
 import { districts, evidenceLabels, personas, reviewLabels, types, type Evidence, type Persona, type Report, type Reward, type Role, type Task, type View } from "../lib/platform";
 import type { Action } from "../lib/workspace";
@@ -95,6 +95,31 @@ function MobileWelcome({ onClose, onMap }: { onClose: () => void; onMap: () => v
       </footer>
     </div>
   </dialog>;
+}
+
+function DistrictPicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const [open, setOpen] = useState(false);
+  return <>
+    <button type="button" className="district-trigger" aria-haspopup="dialog" aria-expanded={open}
+      aria-label={value ? "Район: " + value : "Район: все районы"} data-selected={Boolean(value)}
+      onClick={() => setOpen(true)}>
+      <MapPin size={17} aria-hidden="true" />
+      <span>{value || "Все районы"}</span>
+      <ChevronDown size={16} aria-hidden="true" />
+    </button>
+    {open && <Dialog title="Выберите район" onClose={() => setOpen(false)}>
+      <div className="district-options" role="group" aria-label="Районы Казани">
+        {["", ...Object.keys(districts)].map((name) =>
+          <button type="button" key={name} aria-pressed={name === value} onClick={() => {
+            onChange(name);
+            setOpen(false);
+          }}>
+            <span>{name || "Все районы"}</span>
+            {name === value && <Check size={19} aria-hidden="true" />}
+          </button>)}
+      </div>
+    </Dialog>}
+  </>;
 }
 
 function Details({ task, report, busy, onClose, submit, organizerPhotos }: {
@@ -393,7 +418,7 @@ export default function CivicApp({ initial }: { initial: View }) {
     </div></header>
     <main className={isMap ? "container main-content map-content" : "container main-content"} id="main-content" tabIndex={-1}>
       {(page === "tasks" || isMap || isOnline) && role === "resident" && <>
-        {page === "tasks" && <section className="hero tasks-hero">
+        {page === "tasks" && !isMobile && <section className="hero tasks-hero">
           <div className="hero-content">
             <div className="city"><MapPin size={16} /> Казань</div>
             <h1>Город говорит<br />спасибо</h1>
@@ -422,9 +447,7 @@ export default function CivicApp({ initial }: { initial: View }) {
                   <button onClick={() => navigate("online", true)} aria-pressed={isOnline}><Globe size={18} /> Онлайн</button>
                 </div>}
                 <div className="filter-fields">
-                  {!isOnline && <label className="district-select"><ListFilter size={17} /><select aria-label="Район" value={district} onChange={(event) => setDistrict(event.target.value)}>
-                    <option value="">Все районы</option>{Object.keys(districts).map((name) => <option key={name}>{name}</option>)}
-                  </select></label>}
+                  {!isOnline && <DistrictPicker value={district} onChange={setDistrict} />}
                   <label className="search"><Search size={18} /><input type="search" aria-label="Найти задание" placeholder="Поиск заданий" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
                 </div>
               </div>
