@@ -82,20 +82,32 @@ export async function mutateWorkspace(owner: string, id: string, change: (state:
   throw new InputError("Данные обновились одновременно. Повторите действие.", 409);
 }
 
+export function reviewerOf(state: Pick<Platform, "tasks">, report: Report): "organizer" | "moderator" {
+  if (report.reviewer) return report.reviewer;
+  return state.tasks.find((task) => task.id === report.taskId)?.mode === "human" ? "organizer" : "moderator";
+}
+
 export function projectView(state: Platform, role: Role, person: Persona): View {
   const personal = role === "resident";
+  const organizerReports = role === "organizer"
+    ? state.reports.filter((report) => reviewerOf(state, report) === "organizer") : [];
+  const moderatorReports = role === "moderator"
+    ? state.reports.filter((report) => reviewerOf(state, report) === "moderator") : [];
   return {
     tasks: personal ? state.tasks.filter((task) => task.status === "published" && matchesPerson(task, state.reports, person)) : state.tasks,
     campaigns: state.campaigns,
     tools: personal ? [] : state.tools,
     templates: personal ? [] : state.templates,
-    reports: personal ? state.reports.filter((report) => report.person === person) : role === "moderator" ? state.reports : [],
+    reports: personal ? state.reports.filter((report) => report.person === person) : role === "moderator" ? moderatorReports : organizerReports,
     rewards: state.rewards,
     orders: personal ? state.orders.filter((order) => order.person === person) : [],
     history: state.payments.filter((entry) => entry.person === person),
     balance: balanceOf(state, person),
     attachmentCounts: Object.fromEntries(Object.entries(state.organizerPhotos).map(([k, v]) => [k, v.length])),
-    queue: { tasks: state.tasks.filter((t) => t.status === "pending").length, reports: state.reports.filter((r) => r.status === "review").length },
+    queue: {
+      tasks: state.tasks.filter((t) => t.status === "pending").length,
+      reports: (role === "moderator" ? moderatorReports : organizerReports).filter((report) => report.status === "review").length,
+    },
     providers: providers(),
     outcomes: personal ? {} : Object.fromEntries(state.tasks.filter((task) => task.campaignId && !task.recheckFor)
       .map((task) => [task.id, campaignResult(state, task.id)])),
@@ -265,7 +277,8 @@ export function createActionRunner(owner: string, id: string, role: Role, person
         const isNew = tool?.status === "new";
         const report: Report = {
           id, taskId: task.id, person, text: action.text, answer: action.answer, files,
-          status: "review", reason: isNew ? "Использован новый инструмент, требуется ручная проверка. " + result.explanation : result.explanation,
+          status: "review", reviewer: isNew || task.mode !== "human" ? "moderator" : "organizer",
+          reason: isNew ? "Использован новый инструмент, требуется ручная проверка. " + result.explanation : result.explanation,
           found: result.decision, toolId: tool?.id, newTool: isNew, toolRevision: tool?.revision ?? 1,
           provider: result.provider, created: new Date().toISOString(),
         };
@@ -274,9 +287,9 @@ export function createActionRunner(owner: string, id: string, role: Role, person
         return;
       }
       case "reportDecision": {
-        requireRole(role, "moderator");
         const report = state.reports.find((entry) => entry.id === action.id);
         if (!report || report.status !== "review") throw new InputError("Отчёт уже рассмотрен.", 409);
+        if (role !== reviewerOf(state, report)) throw new InputError("Этот отчёт проверяет другая роль.", 403);
         if (action.status !== "approved" && !action.note) throw new InputError(textError);
         if (action.status === "approved") {
           acceptReport(state, report);

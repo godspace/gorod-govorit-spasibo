@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   const { person, role } = identity(params.get("role"), params.get("person"));
   const { state } = await readWorkspace(user.userId);
   const inReport = state.reports.some((report) =>
-    (role === "moderator" || (role === "resident" && person === report.person)) &&
+    (role === "moderator" || role === "organizer" || (role === "resident" && person === report.person)) &&
       report.files.some((file) => file.id === id));
   const organizerFile = Object.entries(state.organizerPhotos).some(([key, photos]) =>
     (role === "organizer" || role === "moderator" || key.endsWith(":" + person)) && photos.some((file) => file.id === id));

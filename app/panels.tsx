@@ -2,12 +2,12 @@
 
 import { Camera, Check, ClipboardList, Layers, MapPin, Plus, SlidersHorizontal, Sparkles } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { districts, evidenceLabels, personas, reviewLabels, stepLabels, stepsFor, types, type Evidence, type Kind, type Persona, type Report, type Step, type Task, type Template, type Tool, type View } from "../lib/platform";
+import { districts, evidenceLabels, personas, reviewLabels, stepLabels, stepsFor, types, type Evidence, type Kind, type Persona, type Report, type Role, type Step, type Task, type Template, type Tool, type View } from "../lib/platform";
 import type { Action } from "../lib/workspace";
 import { Dialog, Empty, FileField, Points, type PhotoForm } from "./widgets";
 
 export type Submit = (action: Action, files?: PhotoForm) => Promise<boolean>;
-type Shared = { view: View; busy: boolean; submit: Submit };
+type Shared = { view: View; busy: boolean; submit: Submit; role: Role };
 
 function value(form: FormData, key: string) { return String(form.get(key) ?? "").trim(); }
 const imageProof = ["photo", "before", "after"] as Evidence[];
@@ -141,25 +141,34 @@ function OrganizerPhotoForm({ task, busy, submit, onClose }: { task: Task; busy:
 }
 
 export function OrganizerPanel(props: Shared) {
-  const [tab, setTab] = useState<"tasks" | "campaigns">("tasks");
+  const [tab, setTab] = useState<"tasks" | "reports" | "campaigns">("tasks");
   const [modal, setModal] = useState<"task" | "campaign" | "photo">();
   const [selected, setSelected] = useState<Task>();
+  const [decision, setDecision] = useState<Report>();
+  const reports = props.view.reports.filter((report) => report.status === "review");
   function open(next: "task" | "campaign" | "photo", task?: Task) { setSelected(task); setModal(next); }
   return <div className="page-admin">
-    <div className="page-heading"><div><p className="eyebrow"><ClipboardList size={17} /> Организатор</p><h1>Задания и кампании</h1>
-      <p>Создавайте задания и настраивайте, как подтверждается результат.</p></div>
-      <button className="btn primary" onClick={() => open(tab === "tasks" ? "task" : "campaign")}><Plus size={19} />{tab === "tasks" ? "Создать задание" : "Создать кампанию"}</button>
+    <div className="page-heading"><div><p className="eyebrow"><ClipboardList size={17} /> Организатор</p><h1>Задания и отчёты</h1>
+      <p>Создавайте задания, проверяйте отчёты и публикуйте результаты.</p></div>
+      {tab !== "reports" && <button className="btn primary" onClick={() => open(tab === "tasks" ? "task" : "campaign")}><Plus size={19} />{tab === "tasks" ? "Создать задание" : "Создать кампанию"}</button>}
     </div>
     <div className="tabs"><button className={tab === "tasks" ? "active" : ""} onClick={() => setTab("tasks")}>Задания</button>
+      <button className={tab === "reports" ? "active" : ""} onClick={() => setTab("reports")}>Отчёты {reports.length > 0 && <span>{reports.length}</span>}</button>
       <button className={tab === "campaigns" ? "active" : ""} onClick={() => setTab("campaigns")}>Кампании</button></div>
-    {tab === "tasks" ? <div className="queue-list">{props.view.tasks.map((task) => <article key={task.id} className="record">
+    {tab === "tasks" && <div className="queue-list">{props.view.tasks.map((task) => <article key={task.id} className="record">
       <div><span className={"pill " + (task.status === "published" ? "green" : "peach")}>{statusLabel[task.status]}</span>
         <h3>{task.title}</h3><p>{task.online ? "Онлайн" : task.address} · {reviewLabels[task.mode]}</p>
         {task.note && <small>{task.note}</small>}</div>
       {task.status === "returned" && <button className="btn quiet" onClick={() => open("task", task)}>Доработать</button>}
       {task.status === "published" && task.photoBy === "organizer" && task.evidence.some((slot) => imageProof.includes(slot)) &&
         <button className="btn quiet" onClick={() => open("photo", task)}><Camera size={17} /> Добавить фото</button>}
-    </article>)}</div> : <div className="queue-list">{props.view.campaigns.map((campaign) => <article key={campaign.id} className="record vertical">
+    </article>)}</div>}
+    {tab === "reports" && (reports.length ? <div className="queue-list">{reports.map((report) => <article key={report.id} className="record">
+      <div><h3>{props.view.tasks.find((task) => task.id === report.taskId)?.title || "Отчёт"}</h3>
+        <p>{personas[report.person]} · {report.reason}</p></div>
+      <button className="btn quiet" onClick={() => setDecision(report)}>Проверить</button>
+    </article>)}</div> : <Empty title="Нет отчётов на проверке" detail="Здесь появятся отчёты по вашим заданиям." />)}
+    {tab === "campaigns" && <div className="queue-list">{props.view.campaigns.map((campaign) => <article key={campaign.id} className="record vertical">
       <h3>{campaign.title}</h3><p>{campaign.goal}</p>
       <div className="outcomes">{props.view.tasks.filter((task) => task.campaignId === campaign.id && !task.recheckFor).map((task) => {
         const result = props.view.outcomes[task.id];
@@ -170,10 +179,12 @@ export function OrganizerPanel(props: Shared) {
     {modal === "task" && <TaskForm {...props} task={selected} onClose={() => setModal(undefined)} />}
     {modal === "campaign" && <CampaignForm {...props} onClose={() => setModal(undefined)} />}
     {modal === "photo" && selected && <OrganizerPhotoForm {...props} task={selected} onClose={() => setModal(undefined)} />}
+    {decision && <DecisionForm item={decision} task={props.view.tasks.find((task) => task.id === decision.taskId)}
+      submit={props.submit} busy={props.busy} role={props.role} onClose={() => setDecision(undefined)} />}
   </div>;
 }
 
-function DecisionForm({ item, task, busy, submit, onClose }: Pick<Shared, "busy" | "submit"> & { item: Task | Report; task?: Task; onClose: () => void }) {
+function DecisionForm({ item, task, busy, submit, role, onClose }: Pick<Shared, "busy" | "submit" | "role"> & { item: Task | Report; task?: Task; onClose: () => void }) {
   const report = "taskId" in item ? item : undefined;
   const [note, setNote] = useState("");
   async function send(decision: "approved" | "returned" | "rejected") {
@@ -188,8 +199,8 @@ function DecisionForm({ item, task, busy, submit, onClose }: Pick<Shared, "busy"
       {report ? <>
         <p><strong>{personas[report.person]}</strong>{report.answer && " · " + report.answer}</p>
         {report.text && <p className="long-text">{report.text}</p>}
-        {report.files.length > 0 && <div className="report-photos">{report.files.map((file) => <a key={file.id} target="_blank" rel="noreferrer" href={"/api/photo?role=moderator&id=" + encodeURIComponent(file.id)}>
-          <img alt={evidenceLabels[file.slot]} src={"/api/photo?role=moderator&id=" + encodeURIComponent(file.id)} /><span>{evidenceLabels[file.slot]}</span>
+        {report.files.length > 0 && <div className="report-photos">{report.files.map((file) => <a key={file.id} target="_blank" rel="noreferrer" href={"/api/photo?role=" + role + "&id=" + encodeURIComponent(file.id)}>
+          <img alt={evidenceLabels[file.slot]} src={"/api/photo?role=" + role + "&id=" + encodeURIComponent(file.id)} /><span>{evidenceLabels[file.slot]}</span>
         </a>)}</div>}
         <div className="callout"><strong>{report.newTool ? "В отчёте использован новый инструмент" : "Результат проверки"}</strong>
           <p>{report.reason}</p><small>{report.provider}</small></div>
@@ -295,7 +306,7 @@ export function ModeratorPanel(props: Shared) {
         <h3>{entry.title}</h3><p>{entry.steps.map((step) => stepLabels[step]).join(" · ")}</p></div>
       <button className="btn quiet" onClick={() => setSettings(entry)}>Настроить</button></article>)}</div>}
     {decision && <DecisionForm item={decision} task={"taskId" in decision ? view.tasks.find((task) => task.id === decision.taskId) : decision}
-      submit={props.submit} busy={props.busy} onClose={() => setDecision(undefined)} />}
+      submit={props.submit} busy={props.busy} role={props.role} onClose={() => setDecision(undefined)} />}
     {settings && <ConfigForm entry={settings} submit={props.submit} busy={props.busy} onClose={() => setSettings(undefined)} />}
     {newTool && <ToolForm {...props} onClose={() => setNewTool(false)} />}
   </div>;
