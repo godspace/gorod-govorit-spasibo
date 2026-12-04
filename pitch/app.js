@@ -1,4 +1,4 @@
-const LIVE_URL = "https://instant-chest-relief-microphone.trycloudflare.com";
+const LIVE_URL = "http://127.0.0.1:5173";
 
 const slides = [...document.querySelectorAll(".slide")];
 const counter = document.getElementById("slideCounter");
