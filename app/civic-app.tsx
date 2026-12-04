@@ -26,6 +26,28 @@ const proofPhotos = ["photo", "before", "after", "ticket"] as Evidence[];
 const statusLabel = { approved: "Подтверждён", rejected: "Отклонён", returned: "На доработке", review: "На проверке" };
 const rewardKinds = { merch: "Мерч", certificate: "Сертификаты", tour: "Экскурсии" };
 
+const welcomeKey = "civic.mobile-welcome-seen";
+const welcomeSteps = [
+  { icon: MapPin, title: "Найди задание на карте", description: "Нажми на метку рядом с тобой, чтобы узнать, что нужно сделать." },
+  { icon: ClipboardList, title: "Выполни задание", description: "Отправь результат. Когда его подтвердят, получишь баллы." },
+  { icon: Gift, title: "Выбери приз", description: "Обменяй баллы на мерч, сертификат или экскурсию в магазине." },
+];
+
+function MobileWelcome({ onClose, onMap }: { onClose: () => void; onMap: () => void }) {
+  return <Dialog title="Как получить приз" onClose={onClose}>
+    <ol className="welcome-steps">
+      {welcomeSteps.map(({ icon: Icon, title, description }) => <li key={title}>
+        <span className="welcome-icon"><Icon size={23} aria-hidden="true" /></span>
+        <div><h3>{title}</h3><p>{description}</p></div>
+      </li>)}
+    </ol>
+    <div className="welcome-actions">
+      <button type="button" className="btn primary" onClick={onMap}>Открыть карту</button>
+      <button type="button" className="btn quiet" onClick={onClose}>Пропустить</button>
+    </div>
+  </Dialog>;
+}
+
 function Details({ task, report, busy, onClose, submit, organizerPhotos }: {
   task: Task; report?: Report; busy: boolean; onClose: () => void; submit: Submit; organizerPhotos: number;
 }) {
@@ -155,6 +177,31 @@ export default function CivicApp({ initial }: { initial: View }) {
   const [message, setMessage] = useState<{ text: string; error: boolean }>();
   const [task, setTask] = useState<Task>();
   const [reward, setReward] = useState<Reward>();
+
+  const [isMobile, setIsMobile] = useState(false);
+  const [welcomeSeen, setWelcomeSeen] = useState(true);
+
+  useEffect(() => {
+    const mobile = window.matchMedia("(max-width: 820px)");
+    const syncViewport = () => setIsMobile(mobile.matches);
+    try {
+      setWelcomeSeen(localStorage.getItem(welcomeKey) === "1");
+    } catch {
+      setWelcomeSeen(false);
+    }
+    syncViewport();
+    mobile.addEventListener("change", syncViewport);
+    return () => mobile.removeEventListener("change", syncViewport);
+  }, []);
+
+  function dismissWelcome() {
+    setWelcomeSeen(true);
+    try {
+      localStorage.setItem(welcomeKey, "1");
+    } catch {
+      // The welcome stays dismissed for this visit when storage is disabled.
+    }
+  }
 
   useEffect(() => {
     if (role !== "resident") return;
@@ -323,6 +370,11 @@ export default function CivicApp({ initial }: { initial: View }) {
     </main>
     <footer className="site-footer"><div className="container"><span><HandHeart size={18} /> Город говорит спасибо</span><small>Демонстрационный проект · Казань</small></div></footer>
     {renderNavigation("mobile-nav")}
+    {isMobile && !welcomeSeen && role === "resident" && !activeTask && !reward &&
+      <MobileWelcome onClose={dismissWelcome} onMap={() => {
+        dismissWelcome();
+        window.requestAnimationFrame(() => navigate("map"));
+      }} />}
     {activeTask && <Details task={activeTask} report={view.reports.find((item) => item.taskId === activeTask.id && item.person === person)}
       organizerPhotos={view.attachmentCounts[activeTask.id + ":" + person] ?? 0}
       busy={busy} onClose={() => setTask(undefined)} submit={submit} />}

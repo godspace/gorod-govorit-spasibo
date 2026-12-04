@@ -133,6 +133,16 @@ background-color:var(--deep);background-image:linear-gradient(90deg, #102c25 0%,
 .dialog-head h2{font-size:clamp(1.45rem,3vw,2rem);padding-top:5px}
 .dialog-head .icon-btn{flex-shrink:0}
 .dialog-error{margin-bottom:13px}
+.dialog:has(.welcome-steps){margin:auto auto 0;border-radius:22px 22px 0 0;width:min(480px,100%);max-width:100%}
+.dialog:has(.welcome-steps) .dialog-inner{padding:20px 20px max(20px,env(safe-area-inset-bottom,0px))}
+.welcome-steps{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.welcome-steps li{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#f8faf5}
+.welcome-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:11px;background:var(--soft);color:var(--green)}
+.welcome-steps li:last-child .welcome-icon{background:var(--lime)}
+.welcome-steps h3{font-size:16px;letter-spacing:normal}
+.welcome-steps p{margin-top:4px;color:var(--muted);font-size:14px;line-height:1.45}
+.welcome-actions{display:grid;gap:8px;margin-top:18px}
+.welcome-actions .btn{min-height:44px}
 .form{display:grid;gap:12px}
 .form label:not(.check-chip,.upload,.inline-check){display:grid;gap:5px;font-size:14px;font-weight:750}
 .form input:not([type=checkbox],[type=file]),.form textarea,.form select{width:100%;color:var(--ink);border:1px solid #d5e0d7;border-radius:9px;background-color:#fdfefc;min-height:42px;padding:8px 10px}
