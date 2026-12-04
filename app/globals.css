@@ -19,7 +19,6 @@ img{display:block;max-width:100%}
 .header-row{min-height:79px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:27px}
 .brand{display:inline-flex;align-items:center;gap:11px;justify-self:start;color:var(--ink);border:0;background:none;text-align:left;padding:0;line-height:1.15;font-size:16px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}
 .brand-mark{height:43px;width:43px;color:#204b38;border-radius:13px;background:var(--lime);display:grid;place-items:center}
-.period{color:#4d8456}
 .top-nav{display:flex;align-items:stretch;gap:25px;align-self:stretch}
 .top-nav button{position:relative;background:transparent;border:0;padding:0 3px;color:var(--muted);font-size:15px;font-weight:750}
 .top-nav button:hover,.top-nav button.active{color:var(--green)}
@@ -41,7 +40,6 @@ background-color:var(--deep);background-image:linear-gradient(90deg, #102c25 0%,
 .hero-content{width:min(100%,650px);color:white;padding:39px 54px 43px}
 .city{display:inline-flex;gap:6px;align-items:center;color:#e1eadf;background:#ffffff1a;border:1px solid #ffffff36;border-radius:7px;padding:3px 8px;font-size:13px;font-weight:750;margin-bottom:16px}
 .hero h1{font-size:clamp(2.4rem,5.5vw,4.35rem);line-height:1.02;letter-spacing:-.058em}
-.hero h1 span{color:var(--lime)}
 .hero p{margin:15px 0 24px;color:#e2eee5;max-width:368px;line-height:1.58;font-size:16px}
 .btn{display:inline-flex;min-height:42px;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:750;text-align:center;transition:background .15s,box-shadow .15s}
 .btn.lime{background:var(--lime);color:#163323;padding:11px 16px}

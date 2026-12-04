@@ -219,7 +219,7 @@ export default function CivicApp({ initial }: { initial: View }) {
   return <FormError.Provider value={message?.error ? message.text : undefined}>
     <header className="site-header"><div className="container header-row">
       <button className="brand" onClick={() => navigate(role === "resident" ? "tasks" : "desk")} aria-label="Город говорит спасибо, главная">
-        <span className="brand-mark"><HandHeart size={25} strokeWidth={2} /></span><span>Город говорит<br />спасибо<span className="period">.</span></span>
+        <span className="brand-mark"><HandHeart size={25} strokeWidth={2} /></span><span>Город говорит<br />спасибо</span>
       </button>
       <nav className="top-nav" aria-label="Основная навигация">{headerLinks.map(({ key, label }) => <button className={page === key ? "active" : ""} aria-current={page === key ? "page" : undefined} onClick={() => navigate(key)} key={key}>{label}</button>)}</nav>
       <div className="header-end">
@@ -232,7 +232,7 @@ export default function CivicApp({ initial }: { initial: View }) {
         <section className="hero">
           <div className="hero-content">
             <div className="city"><MapPin size={16} /> Казань</div>
-            <h1>Город говорит<br />спасибо<span>.</span></h1>
+            <h1>Город говорит<br />спасибо</h1>
             <p>Выполняйте городские задания, получайте баллы и обменивайте их на награды.</p>
             <button className="btn lime" onClick={goMap}><MapIcon size={18} /> Задания на карте</button>
           </div>
