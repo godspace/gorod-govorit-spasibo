@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="Город говорит спасибо — интерактивная презентация хакатон-проекта" />
+  <title>Город говорит спасибо — питч</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+    <div class="grid-lines"></div>
+  </div>
+
+  <header class="topbar">
+    <button class="brand" type="button" data-go="0" aria-label="К началу презентации">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></span>
+      <span>Город говорит<br />спасибо<span class="period">.</span></span>
+    </button>
+    <div class="top-actions">
+      <span class="slide-counter" id="slideCounter">01 / 09</span>
+      <a class="button ghost small" id="liveLink" href="#" target="_blank" rel="noreferrer">Живое демо</a>
+    </div>
+  </header>
+
+  <main id="deck">
+    <!-- 1. COVER -->
+    <section class="slide cover is-active" data-slide="0" aria-hidden="false">
+      <div class="cover-bg" style="background-image:url('assets/hero.webp')" aria-hidden="true"></div>
+      <div class="cover-veil" aria-hidden="true"></div>
+      <div class="cover-grid">
+        <div class="cover-copy">
+          <p class="eyebrow reveal" style="--delay:80ms"><span class="live-dot"></span>Хакатон · кейс №2 · Казань</p>
+          <h1 class="cover-title reveal" style="--delay:160ms">Город говорит<br /><span>спасибо.</span></h1>
+          <p class="cover-lead reveal" style="--delay:260ms">Городские задания, которые проверяются<br class="wide-only" /> без ручной очереди модератора.</p>
+          <div class="flow-chips reveal" style="--delay:340ms" aria-label="Основной сценарий">
+            <span>Заявка</span><i></i><span>ИИ-спецификация</span><i></i><span>Проверка</span><i></i><span>Баллы</span><i></i><span>Награда</span>
+          </div>
+          <div class="cover-actions reveal" style="--delay:420ms">
+            <button class="button lime" type="button" data-go="1">Смотреть сценарий <span aria-hidden="true">→</span></button>
+            <button class="button ghost" type="button" data-go="4">Что уже работает</button>
+          </div>
+          <p class="cover-note reveal" style="--delay:500ms">Работающий прототип · мобильный веб · данные сохраняются</p>
+        </div>
+        <div class="cover-visual reveal" style="--delay:300ms">
+          <div class="float-chip chip-a"><b>3</b><span>роли в одном сервисе</span></div>
+          <div class="float-chip chip-b"><b>0</b><span>двойных начислений</span></div>
+          <figure class="screen-frame cover-screen">
+            <div class="frame-top"><span></span><span></span><span></span><em>mobile web</em></div>
+            <img src="assets/screens/catalog.png" alt="Каталог городских заданий" />
+          </figure>
+          <div class="float-chip chip-c"><b>1</b><span>модератор на исключения</span></div>
+        </div>
+      </div>
+      <div class="scroll-hint" aria-hidden="true">Прокрути историю <span>→</span></div>
+    </section>
+
+    <!-- 2. PROBLEM -->
+    <section class="slide" data-slide="1" aria-hidden="true">
+      <div class="slide-inner two-col problem-layout">
+        <div class="problem-copy">
+          <p class="eyebrow reveal">Проблема</p>
+          <h2 class="reveal" style="--delay:80ms">Активности есть.<br /><span class="muted">Масштаба — нет.</span></h2>
+          <p class="lead reveal" style="--delay:160ms">Городские структуры проводят субботники, опросы и экскурсии. Но задания разбросаны, а проверка каждого отчёта ложится на людей.</p>
+          <blockquote class="quote-card reveal" style="--delay:240ms">
+            <span class="quote-mark">“</span>
+            <p>При росте аудитории ручная проверка каждого отчёта и начисление баллов создадут значительную нагрузку на мэрию.</p>
+            <cite>Кейс №2</cite>
+          </blockquote>
+        </div>
+        <div class="pain-grid">
+          <article class="pain-card reveal" style="--delay:120ms">
+            <span class="pain-index">01</span>
+            <h3>Разные площадки</h3>
+            <p>Житель не видит городские активности в одном месте и не понимает, с чего начать.</p>
+          </article>
+          <article class="pain-card reveal" style="--delay:220ms">
+            <span class="pain-index">02</span>
+            <h3>Ручная проверка</h3>
+            <p>Каждый отчёт требует человека. Чем больше участников, тем длиннее очередь.</p>
+          </article>
+          <article class="pain-card reveal" style="--delay:320ms">
+            <span class="pain-index">03</span>
+            <h3>Недоверие к баллам</h3>
+            <p>Непрозрачные решения и повторные начисления разрушают доверие к программе.</p>
+          </article>
+          <div class="pain-stat reveal" style="--delay:420ms">
+            <div class="stat-line"><span>Отчётов</span><b class="grow-bar"></b></div>
+            <div class="stat-line"><span>Проверяющих</span><b class="grow-bar short"></b></div>
+            <p>Нагрузка растёт быстрее команды.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ROLES -->
+    <section class="slide" data-slide="2" aria-hidden="true">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div>
+            <p class="eyebrow reveal">Решение</p>
+            <h2 class="reveal" style="--delay:80ms">Один сервис.<br />Три роли. Один путь.</h2>
+          </div>
+          <p class="slide-lead reveal" style="--delay:160ms">Каждый видит только свою работу. Переключи роль и посмотри, что меняется.</p>
+        </div>
+        <div class="role-layout reveal" style="--delay:220ms">
+          <div class="role-tabs" role="tablist" aria-label="Роли">
+            <button class="role-tab is-active" type="button" role="tab" aria-selected="true" data-role="resident">Житель</button>
+            <button class="role-tab" type="button" role="tab" aria-selected="false" data-role="organizer">Организатор</button>
+            <button class="role-tab" type="button" role="tab" aria-selected="false" data-role="moderator">Модератор</button>
+          </div>
+          <div class="role-main">
+            <div class="role-copy">
+              <p class="role-kicker" id="roleKicker">Мобильный житель</p>
+              <h3 id="roleTitle">Находит дело рядом</h3>
+              <p id="roleDescription">Каталог по районам, карта и онлайн-задания. Отправляет отчёт и видит статус.</p>
+              <ul class="role-list" id="roleList">
+                <li>Каталог, карта и «Онлайн»</li>
+                <li>Фото «до / после», текст или ответ</li>
+                <li>Баланс, история и магазин</li>
+              </ul>
+              <div class="role-callout" id="roleCallout">Один понятный путь: найти → выполнить → получить баллы.</div>
+            </div>
+            <figure class="screen-frame role-screen">
+              <div class="frame-top"><span></span><span></span><span></span><em id="roleScreenLabel">житель</em></div>
+              <img id="roleImage" src="assets/screens/catalog.png" alt="Экран жителя" />
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PIPELINE -->
+    <section class="slide" data-slide="3" aria-hidden="true">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div>
+            <p class="eyebrow reveal">Как это работает</p>
+            <h2 class="reveal" style="--delay:80ms">Проверка — это конвейер,<br />а не очередь модератора.</h2>
+          </div>
+          <p class="slide-lead reveal" style="--delay:160ms">ИИ делает тяжёлую типовую работу. Человек подключается там, где нужен контекст.</p>
+        </div>
+        <div class="scenario-row reveal" style="--delay:200ms">
+          <span>Сценарий:</span>
+          <button class="scenario is-active" type="button" data-scenario="typical">Типовой отчёт</button>
+          <button class="scenario" type="button" data-scenario="disputed">Спорный</button>
+          <button class="scenario" type="button" data-scenario="tool">Новый инструмент</button>
+        </div>
+        <div class="pipeline reveal" style="--delay:260ms" id="pipeline">
+          <button class="pipeline-step is-active" type="button" data-step="0">
+            <span class="step-num">01</span><strong>Заявка</strong><small>Организатор</small>
+          </button>
+          <span class="pipe-line" aria-hidden="true"></span>
+          <button class="pipeline-step" type="button" data-step="1">
+            <span class="step-num">02</span><strong>Спецификация</strong><small>ИИ</small>
+          </button>
+          <span class="pipe-line" aria-hidden="true"></span>
+          <button class="pipeline-step" type="button" data-step="2">
+            <span class="step-num">03</span><strong>Публикация</strong><small>ИИ / модератор</small>
+          </button>
+          <span class="pipe-line" aria-hidden="true"></span>
+          <button class="pipeline-step" type="button" data-step="3">
+            <span class="step-num">04</span><strong>Отчёт</strong><small>Житель</small>
+          </button>
+          <span class="pipe-line" aria-hidden="true"></span>
+          <button class="pipeline-step" type="button" data-step="4">
+            <span class="step-num">05</span><strong>Решение</strong><small>ИИ / человек</small>
+          </button>
+          <span class="pipe-line" aria-hidden="true"></span>
+          <button class="pipeline-step" type="button" data-step="5">
+            <span class="step-num">06</span><strong>Баллы</strong><small>Система</small>
+          </button>
+        </div>
+        <div class="pipeline-detail reveal" style="--delay:340ms">
+          <div class="detail-badge" id="detailBadge">Шаг 01</div>
+          <div>
+            <h3 id="detailTitle">Организатор создаёт заявку</h3>
+            <p id="detailText">Указывает условия, баллы, срок и способ подтверждения. Дальше в дело вступает ИИ.</p>
+          </div>
+          <div class="detail-side">
+            <span class="tag lime" id="detailActor">Организатор</span>
+            <small id="detailNote">Ручной ввод условий</small>
+          </div>
+        </div>
+        <p class="scenario-outcome reveal" style="--delay:420ms" id="scenarioOutcome">Типовой отчёт: ИИ подтверждает результат, баллы начисляются автоматически.</p>
+      </div>
+    </section>
+
+    <!-- 5. PRODUCT -->
+    <section class="slide" data-slide="4" aria-hidden="true">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div>
+            <p class="eyebrow reveal">Уже работает</p>
+            <h2 class="reveal" style="--delay:80ms">Не концепт.<br />Рабочий прототип.</h2>
+          </div>
+          <p class="slide-lead reveal" style="--delay:160ms">Переключи экран: каталог, карта, отчёт, очереди организатора и модератора, магазин.</p>
+        </div>
+        <div class="gallery reveal" style="--delay:220ms">
+          <div class="gallery-tabs" role="tablist" aria-label="Экраны продукта">
+            <button class="gallery-tab is-active" type="button" data-screen="catalog">Каталог</button>
+            <button class="gallery-tab" type="button" data-screen="map">Карта</button>
+            <button class="gallery-tab" type="button" data-screen="task-detail">Задание</button>
+            <button class="gallery-tab" type="button" data-screen="organizer-reports">Организатор</button>
+            <button class="gallery-tab" type="button" data-screen="moderator-reports">Модератор</button>
+            <button class="gallery-tab" type="button" data-screen="shop">Магазин</button>
+          </div>
+          <div class="gallery-main">
+            <figure class="screen-frame gallery-frame">
+              <div class="frame-top"><span></span><span></span><span></span><em id="galleryScreenLabel">catalog</em></div>
+              <img id="galleryImage" src="assets/screens/catalog.png" alt="Экран продукта" />
+            </figure>
+            <div class="gallery-notes">
+              <p class="role-kicker" id="galleryKicker">Житель</p>
+              <h3 id="galleryTitle">Найти дело рядом</h3>
+              <p id="galleryText">Районы, карта и онлайн-задания в одном каталоге. Статус выполнения виден сразу.</p>
+              <ul id="galleryList">
+                <li>Фильтр по району и поиск</li>
+                <li>Карта и список в одном пространстве</li>
+                <li>Статусы «На проверке» и «Выполнено»</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. POINTS SIMULATOR -->
+    <section class="slide" data-slide="5" aria-hidden="true">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div>
+            <p class="eyebrow reveal">Баллы</p>
+            <h2 class="reveal" style="--delay:80ms">Один отчёт.<br />Одно начисление.</h2>
+          </div>
+          <p class="slide-lead reveal" style="--delay:160ms">Симулятор: отправь отчёт, подтверди его и попробуй начислить баллы повторно.</p>
+        </div>
+        <div class="sim-layout reveal" style="--delay:220ms">
+          <div class="sim-panel">
+            <div class="sim-task">
+              <div><span class="tag peach">Субботник</span><h3>Уборка участка</h3></div>
+              <b>+80</b>
+            </div>
+            <div class="sim-actions">
+              <button class="button lime" type="button" id="simSubmit">Отправить отчёт</button>
+              <button class="button ghost" type="button" id="simApprove">Организатор подтвердил</button>
+              <button class="button ghost" type="button" id="simRepeat">Повторить подтверждение</button>
+              <button class="button ghost" type="button" id="simBuy">Купить сертификат · 110</button>
+              <button class="button text" type="button" id="simReset">Сбросить</button>
+            </div>
+            <div class="sim-status" id="simStatus" role="status">Отчёт ещё не отправлен.</div>
+          </div>
+          <aside class="balance-panel">
+            <p class="balance-label">Баланс жителя</p>
+            <div class="balance-value"><span id="simBalance">120</span><small>баллов</small></div>
+            <ul class="ledger" id="simLedger">
+              <li><span>Стартовые баллы</span><b>+120</b></li>
+            </ul>
+          </aside>
+        </div>
+        <div class="sim-footnote reveal" style="--delay:320ms">Повторное подтверждение не создаёт вторую операцию — баланс остаётся прежним.</div>
+      </div>
+    </section>
+
+    <!-- 7. CAMPAIGN -->
+    <section class="slide" data-slide="6" aria-hidden="true">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div>
+            <p class="eyebrow reveal">Кампании</p>
+            <h2 class="reveal" style="--delay:80ms">Пять адресов.<br />Одна сводка.</h2>
+          </div>
+          <p class="slide-lead reveal" style="--delay:160ms">Организатор запускает кампанию, жители собирают наблюдения, расхождения создают перепроверку.</p>
+        </div>
+        <div class="campaign-layout reveal" style="--delay:220ms">
+          <div class="campaign-list" id="campaignList" aria-label="Адреса кампании">
+            <button class="campaign-row is-conflict" type="button" data-address="0">
+              <span><b>01</b><strong>Национальная библиотека</strong><small>ул. Пушкина, 86</small></span>
+              <em id="vote-0">Анна: Да · Амир: Нет</em>
+            </button>
+            <button class="campaign-row" type="button" data-address="1">
+              <span><b>02</b><strong>Библиотека на Чистопольской</strong><small>ул. Чистопольская, 77/2</small></span>
+              <em id="vote-1">Анна: Да</em>
+            </button>
+            <button class="campaign-row" type="button" data-address="2">
+              <span><b>03</b><strong>Библиотека на Большой</strong><small>ул. Большая, 25</small></span>
+              <em id="vote-2">Амир: Да</em>
+            </button>
+            <button class="campaign-row" type="button" data-address="3">
+              <span><b>04</b><strong>Библиотека на Гвардейской</strong><small>ул. Гвардейская, 16</small></span>
+              <em id="vote-3">Лейла: Нет</em>
+            </button>
+            <button class="campaign-row" type="button" data-address="4">
+              <span><b>05</b><strong>Библиотека на Фучика</strong><small>ул. Юлиуса Фучика, 50</small></span>
+              <em id="vote-4">Лейла: Да</em>
+            </button>
+          </div>
+          <aside class="campaign-summary">
+            <p class="balance-label">Сводка организатора</p>
+            <div class="summary-number"><span>5</span><small>адресов в кампании</small></div>
+            <div class="summary-row"><span>Собрано наблюдений</span><b>6</b></div>
+            <div class="summary-row"><span>Расхождений</span><b class="danger">1</b></div>
+            <div class="recheck-card" id="recheckCard">
+              <span class="tag lime">Автоматически</span>
+              <h3>Создана перепроверка</h3>
+              <p>Адрес «Национальная библиотека» получит третий житель. Предыдущие ответы ему не показываются.</p>
+            </div>
+            <button class="button ghost small" type="button" id="campaignReset">Сбросить сценарий</button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. IMPACT -->
+    <section class="slide" data-slide="7" aria-hidden="true">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div>
+            <p class="eyebrow reveal">Эффект</p>
+            <h2 class="reveal" style="--delay:80ms">Меньше ручной работы.<br />Больше доверия.</h2>
+          </div>
+          <p class="slide-lead reveal" style="--delay:160ms">Не обещаем цифры до пилота. Показываем, что уже заложено в архитектуру и что будем измерять.</p>
+        </div>
+        <div class="impact-grid">
+          <article class="impact-card reveal" style="--delay:120ms">
+            <span class="impact-value" data-count="0">0</span>
+            <h3>двойных начислений</h3>
+            <p>Идемпотентные операции и одноразовые задания.</p>
+          </article>
+          <article class="impact-card reveal" style="--delay:200ms">
+            <span class="impact-value" data-count="3">3</span>
+            <h3>роли в одном контуре</h3>
+            <p>Житель, организатор и модератор видят только своё.</p>
+          </article>
+          <article class="impact-card reveal" style="--delay:280ms">
+            <span class="impact-value" data-count="1">1</span>
+            <h3>человек на исключения</h3>
+            <p>Типовое закрывается автоматически, спорное — человеком.</p>
+          </article>
+          <article class="impact-card reveal" style="--delay:360ms">
+            <span class="impact-value" data-count="5">5</span>
+            <h3>шагов до проверки</h3>
+            <p>Прозрачный путь от заявки до баллов и награды.</p>
+          </article>
+        </div>
+        <div class="impact-strip reveal" style="--delay:440ms">
+          <div><span>Город</span><b>меньше ручной нагрузки</b></div>
+          <div><span>Организатор</span><b>быстрый запуск задания</b></div>
+          <div><span>Житель</span><b>понятный статус и награда</b></div>
+          <div><span>Партнёр</span><b>новый канал предложений</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. ROADMAP / CLOSING -->
+    <section class="slide closing" data-slide="8" aria-hidden="true">
+      <div class="slide-inner">
+        <div class="closing-top">
+          <div>
+            <p class="eyebrow reveal">Дальше</p>
+            <h2 class="reveal" style="--delay:80ms">От прототипа<br />к городскому сервису.</h2>
+          </div>
+          <p class="slide-lead reveal" style="--delay:160ms">Сначала пилот с одним учреждением, затем масштабирование на город.</p>
+        </div>
+        <div class="roadmap reveal" style="--delay:220ms">
+          <article><span>01</span><h3>Пилот</h3><p>Одно учреждение, реальные задания, замер автоподтверждений и времени проверки.</p></article>
+          <article><span>02</span><h3>Масштаб</h3><p>Несколько организаторов, владелец задания, выборочная проверка модератора и эскалации.</p></article>
+          <article><span>03</span><h3>Экосистема</h3><p>Кабинет партнёра, интеграции с городскими сервисами, аналитика и уведомления.</p></article>
+        </div>
+        <div class="closing-banner reveal" style="--delay:320ms">
+          <p>Город получает помощь.<br />Житель — награду. Организатор — инструмент. Модератор — контроль.</p>
+        </div>
+        <div class="closing-actions reveal" style="--delay:400ms">
+          <a class="button lime" id="closingLiveLink" href="#" target="_blank" rel="noreferrer">Открыть живое демо <span aria-hidden="true">↗</span></a>
+          <button class="button ghost" type="button" data-go="0">В начало</button>
+        </div>
+        <p class="closing-note reveal" style="--delay:480ms">Прототип: Next.js · Cloudflare Workers · D1 / R2 · GigaChat / OpenAI adapters</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="deck-footer">
+    <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="footer-row">
+      <div class="dots" id="dots" aria-label="Слайды"></div>
+      <div class="footer-hint">← → / Space · свайп</div>
+      <div class="nav-buttons">
+        <button class="nav-button" type="button" id="prevSlide" aria-label="Предыдущий слайд">←</button>
+        <button class="nav-button" type="button" id="nextSlide" aria-label="Следующий слайд">→</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
