@@ -11,7 +11,7 @@ import { Dialog, Empty, FileField, FormError, photoPath, Points, RolePicker, Tas
 const residentLinks = [
   { key: "tasks", label: "Задания", icon: LayoutGrid },
   { key: "map", label: "Карта", icon: MapIcon },
-  { key: "shop", label: "Награды", icon: Gift },
+  { key: "shop", label: "Магазин", icon: Gift },
   { key: "profile", label: "Профиль", icon: UserRound },
 ] as const;
 type PageName = (typeof residentLinks)[number]["key"] | "balance" | "desk";
@@ -79,7 +79,7 @@ function Shop({ view, onOrder }: { view: View; onOrder: (reward: Reward) => void
   const [kind, setKind] = useState<"all" | Reward["kind"]>("all");
   const rewards = view.rewards.filter((item) => kind === "all" || item.kind === kind);
   return <div className="page-admin shop">
-    <div className="page-heading"><div><h1>Награды</h1>
+    <div className="page-heading"><div><h1>Магазин</h1>
       <p>Обменивайте баллы на мерч, сертификаты и экскурсии.</p></div><Points value={view.balance} /></div>
     <div className="tabs"><button className={kind === "all" ? "active" : ""} onClick={() => setKind("all")}>Всё</button>
       {(Object.keys(rewardKinds) as Reward["kind"][]).map((key) => <button key={key} className={kind === key ? "active" : ""} onClick={() => setKind(key)}>{rewardKinds[key]}</button>)}
