@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle2, ClipboardList, Coins, Gift, Globe, HandHeart, LayoutGrid, ListFilter, Map as MapIcon, MapPin, Search, ShoppingBag, UserRound, X } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type TouchEvent } from "react";
 import { districts, evidenceLabels, personas, reviewLabels, types, type Evidence, type Persona, type Report, type Reward, type Role, type Task, type View } from "../lib/platform";
 import type { Action } from "../lib/workspace";
 import MapView from "./map-view";
@@ -229,6 +229,7 @@ export default function CivicApp({ initial }: { initial: View }) {
 
   const [isMobile, setIsMobile] = useState(false);
   const [welcomeSeen, setWelcomeSeen] = useState(true);
+  const taskSwipe = useRef<{ x: number; y: number } | null>(null);
   const residentHome = isMobile ? "map" : "tasks";
 
   useEffect(() => {
@@ -318,7 +319,7 @@ export default function CivicApp({ initial }: { initial: View }) {
     } finally { setBusy(false); }
   };
 
-  function navigate(next: PageName) {
+  function navigate(next: PageName, preserveFocus = false) {
     if (role === "resident") {
       const url = new URL(window.location.href);
       // Keep explicit sections addressable even when the viewport changes.
@@ -328,8 +329,28 @@ export default function CivicApp({ initial }: { initial: View }) {
     setPage(next);
     setTask(undefined);
     setReward(undefined);
-    document.getElementById("main-content")?.focus({ preventScroll: true });
+    if (!preserveFocus) document.getElementById("main-content")?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function startTaskSwipe(event: TouchEvent<HTMLElement>) {
+    taskSwipe.current = null;
+    if (!isMobile || page === "map" || event.touches.length !== 1) return;
+    if (event.target instanceof Element && event.target.closest("input, select, button, a")) return;
+    const touch = event.touches[0];
+    taskSwipe.current = { x: touch.clientX, y: touch.clientY };
+  }
+
+  function endTaskSwipe(event: TouchEvent<HTMLElement>) {
+    const start = taskSwipe.current;
+    taskSwipe.current = null;
+    const touch = event.changedTouches[0];
+    if (!start || !touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 52 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (page === "tasks" && dx < 0) navigate("online");
+    if (page === "online" && dx > 0) navigate("tasks");
   }
 
   const isMap = page === "map";
@@ -372,7 +393,7 @@ export default function CivicApp({ initial }: { initial: View }) {
     </div></header>
     <main className={isMap ? "container main-content map-content" : "container main-content"} id="main-content" tabIndex={-1}>
       {(page === "tasks" || isMap || isOnline) && role === "resident" && <>
-        {page === "tasks" && <section className="hero">
+        {page === "tasks" && <section className="hero tasks-hero">
           <div className="hero-content">
             <div className="city"><MapPin size={16} /> Казань</div>
             <h1>Город говорит<br />спасибо</h1>
@@ -385,19 +406,20 @@ export default function CivicApp({ initial }: { initial: View }) {
             }}><LayoutGrid size={18} /> Выбрать задание</a>
           </div>
         </section>}
-        <section className={isMap ? "task-list map-page" : isOnline ? "task-list online-page" : "task-list"} id="task-list" tabIndex={-1}>
+        <section className={isMap ? "task-list map-page" : isOnline ? "task-list online-page" : "task-list"} id="task-list" tabIndex={-1}
+          onTouchStart={startTaskSwipe} onTouchEnd={endTaskSwipe} onTouchCancel={() => { taskSwipe.current = null; }}>
           <div className={isMap ? "map-stage" : undefined}>
             <div className={isMap ? "map-toolbar" : undefined}>
               <div className="section-title">
                 {isMap && <h1>Задания на карте</h1>}
-                {isOnline && <h1>Онлайн-задания</h1>}
+                {isOnline && <h1><span className="online-title-prefix">Онлайн-</span><span className="online-title-word">задания</span></h1>}
                 {page === "tasks" && <h2>Задания</h2>}
                 {isMap && <p>Нажмите на метку, чтобы открыть задание.</p>}
               </div>
               <div className="task-filters">
                 {!isMap && <div className="segmented" role="group" aria-label="Формат заданий">
-                  <button onClick={() => navigate("tasks")} aria-pressed={!isOnline}><MapPin size={18} /> В городе</button>
-                  <button onClick={() => navigate("online")} aria-pressed={isOnline}><Globe size={18} /> Онлайн</button>
+                  <button onClick={() => navigate("tasks", true)} aria-pressed={!isOnline}><MapPin size={18} /> В городе</button>
+                  <button onClick={() => navigate("online", true)} aria-pressed={isOnline}><Globe size={18} /> Онлайн</button>
                 </div>}
                 <div className="filter-fields">
                   {!isOnline && <label className="district-select"><ListFilter size={17} /><select aria-label="Район" value={district} onChange={(event) => setDistrict(event.target.value)}>
@@ -421,15 +443,19 @@ export default function CivicApp({ initial }: { initial: View }) {
             {isMap && <MapView tasks={filtered} onOpen={setTask} />}
           </div>
           {isMap && <h2 className="map-task-list" id="map-task-list" tabIndex={-1}>Задания с карты</h2>}
-          {filtered.length > 0 ? !isMap && !isOnline && !district
-            ? <div className="district-groups">{groups.map((name) => <section key={name}>
-              <h3 className="district-heading">{name} район</h3>
-              <div className="cards">{filtered.filter((entry) => entry.district === name).map((entry) =>
-                <TaskCard task={entry} key={entry.id} onOpen={() => setTask(entry)} />)}</div>
-            </section>)}</div>
-            : <div className={"cards" + (isMap ? " map-results" : "")}>{filtered.map((entry) =>
-              <TaskCard task={entry} key={entry.id} compact={isMap} onOpen={() => setTask(entry)} />)}</div>
-            : <Empty title="Заданий не найдено" detail={isOnline ? "Измените поисковый запрос." : "Измените поисковый запрос или район."} />}
+          <div className={isMap ? undefined : "task-swipe-viewport"}>
+            <div key={page} className={isMap ? undefined : isOnline ? "task-swipe-pane from-right" : "task-swipe-pane from-left"}>
+              {filtered.length > 0 ? !isMap && !isOnline && !district
+                ? <div className="district-groups">{groups.map((name) => <section key={name}>
+                  <h3 className="district-heading">{name} район</h3>
+                  <div className="cards">{filtered.filter((entry) => entry.district === name).map((entry) =>
+                    <TaskCard task={entry} key={entry.id} onOpen={() => setTask(entry)} />)}</div>
+                </section>)}</div>
+                : <div className={"cards" + (isMap ? " map-results" : "")}>{filtered.map((entry) =>
+                  <TaskCard task={entry} key={entry.id} compact={isMap} onOpen={() => setTask(entry)} />)}</div>
+                : <Empty title="Заданий не найдено" detail={isOnline ? "Измените поисковый запрос." : "Измените поисковый запрос или район."} />}
+            </div>
+          </div>
         </section>
       </>}
       {page === "shop" && role === "resident" && <Shop view={view} onOrder={setReward} />}
